@@ -1,6 +1,6 @@
 /**
- * Одежда-награда (§7.3): за каждый пройденный район — вещь. Чистая логика без React.
- * Открытость вещей не хранится — она следует из звёзд уровней (как опыт); хранится только надетое.
+ * Одежда питомца: стартовый гардероб и награды за пройденные районы.
+ * В сохранении хранится только надетая одежда.
  */
 
 import type { Level } from '../core/types';
@@ -23,14 +23,21 @@ export const ITEM_IDS = [
   'stars',
   'starjacket',
   'crown',
+  'earmuffs',
+  'sunhat',
+  'fleece',
+  'poncho',
+  'snowboots',
+  'sandals',
+  'sunglasses',
 ] as const;
 export type ItemId = (typeof ITEM_IDS)[number];
 
 export interface ItemDef {
   id: ItemId;
   slot: Slot;
-  /** Район, за который вещь даётся. */
-  district: number;
+  /** Вещь без номера района доступна сразу. */
+  district?: number;
 }
 
 /**
@@ -51,6 +58,13 @@ export const ITEMS: readonly ItemDef[] = [
   { id: 'stars', slot: 'glasses', district: 11 }, // очки-звёздочки
   { id: 'starjacket', slot: 'jacket', district: 12 }, // звёздная курточка
   { id: 'crown', slot: 'hat', district: 13 }, // корона
+  { id: 'earmuffs', slot: 'hat' },
+  { id: 'sunhat', slot: 'hat' },
+  { id: 'fleece', slot: 'jacket' },
+  { id: 'poncho', slot: 'jacket' },
+  { id: 'snowboots', slot: 'boots' },
+  { id: 'sandals', slot: 'boots' },
+  { id: 'sunglasses', slot: 'glasses' },
 ];
 
 /** Имена вещей — для взрослых (aria-label кнопок); ребёнок видит только картинки. */
@@ -68,6 +82,13 @@ export const ITEM_NAMES: Readonly<Record<ItemId, string>> = {
   stars: 'Очки-звёздочки',
   starjacket: 'Звёздная курточка',
   crown: 'Корона',
+  earmuffs: 'Меховые наушники',
+  sunhat: 'Панамка',
+  fleece: 'Стёганая курточка',
+  poncho: 'Пончо от дождя',
+  snowboots: 'Зимние ботиночки',
+  sandals: 'Сандалии',
+  sunglasses: 'Солнцезащитные очки',
 };
 
 const BY_ID = new Map(ITEMS.map((i) => [i.id, i]));
@@ -78,9 +99,10 @@ export const itemOf = (district: number): ItemDef | undefined => ITEMS.find((i) 
 /** Надетое: по вещи на категорию, пустая категория — ничего. */
 export type Outfit = Partial<Record<Slot, ItemId>>;
 
-/** Вещи районов, все уровни которых пройдены хотя бы на 1★ (по порядку районов). */
+/** Стартовые вещи и награды районов, где все уровни пройдены хотя бы на 1★. */
 export function unlockedItems(levels: readonly Level[], stars: Readonly<Record<string, number>>): ItemId[] {
   return ITEMS.filter((item) => {
+    if (item.district === undefined) return true;
     const own = levels.filter((l) => l.district === item.district);
     return own.length > 0 && own.every((l) => (stars[l.id] ?? 0) > 0);
   }).map((i) => i.id);

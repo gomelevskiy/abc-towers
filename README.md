@@ -12,7 +12,9 @@ problem-solving.
 - Explore 13 districts and 91 campaign levels. Match letters, combine syllables,
   count and compare, plan routes, and build simple programs with sequences and
   conditions.
-- Earn stars, grow your companion, and unlock outfits.
+- Earn stars, grow your companion, and unlock outfits. The wardrobe in the
+  companion’s home lets the player choose any unlocked outfit. Seven starter
+  pieces are available right away, along with thirteen district rewards to earn.
 - Find nine activities in the toy box, including mazes and shortest paths, spot
   the difference, letter and syllable practice, and 16 coloring pictures.
 - Hold the gear on the map for three seconds to open the parent menu. It includes

@@ -15,7 +15,7 @@ import { loadSessionStart, remainingSessionMs, sessionExpired, storeSessionStart
 import { SleepyScreen } from './SleepyScreen';
 import { GamesScreen } from './minigames/GamesScreen';
 import { MiniGameScreen } from './minigames/MiniGameScreen';
-import { itemById, unlockedItems, wornOutfit, type ItemId } from '../pet/outfit';
+import { unlockedItems, wornOutfit, type ItemId } from '../pet/outfit';
 import { initialScreen, route, type Screen } from './flow';
 import { OutfitContext } from '../theme/pony/Outfit';
 import { GiftScreen } from './GiftScreen';
@@ -30,6 +30,7 @@ export function App() {
   const [startedAt, setStartedAt] = useState(() => loadSessionStart(Date.now()));
   const [resting, setResting] = useState(() => save.pet !== null && sessionExpired(startedAt, save.settings.timerMin, Date.now()));
   const [menu, setMenu] = useState(false);
+  const [homeDistrict, setHomeDistrict] = useState<number>();
   const playJingle = useJingles(save.settings.jingles && !resting);
   const hasPet = save.pet !== null;
   const timerMin = save.settings.timerMin;
@@ -82,6 +83,7 @@ export function App() {
   };
   const resetProgress = () => {
     setSave(resetSave);
+    setHomeDistrict(undefined);
     startSession();
     setMenu(false);
     setScreen({ name: 'map' });
@@ -89,6 +91,7 @@ export function App() {
 
   const restoreProgress = (restored: SaveData) => {
     setSave(restored);
+    setHomeDistrict(undefined);
     startSession();
     setMenu(false);
     setScreen(initialScreen(restored, unlockedItems(LEVELS, restored.levels)));
@@ -110,6 +113,10 @@ export function App() {
     navigate(canPlay(pet) ? { name: 'level', index, attempt } : { name: 'sleepy' });
   const toMap = () => navigate({ name: 'map' });
   const toHome = () => navigate({ name: 'home' });
+  const visitHome = (district: number) => {
+    setHomeDistrict(district);
+    toHome();
+  };
   const toGames = () => navigate({ name: 'games' });
   const toWardrobe = () => navigate({ name: 'wardrobe' });
   const wearItem = (item: ItemId) => setSave((s) => (s.pet ? { ...s, pet: petReducer(s.pet, { type: 'wear', item }) } : s));
@@ -147,7 +154,7 @@ export function App() {
         pet={pet}
         xp={xp}
         onFeed={(food) => setSave((s) => (s.pet ? { ...s, pet: petReducer(s.pet, { type: 'feed', food }) } : s))}
-        onMap={toMap}
+        onMap={() => navigate({ name: 'map', district: homeDistrict })}
         onGames={toGames}
         onWardrobe={toWardrobe}
         wardrobeGlow={unlocked.length > 0 && Object.keys(outfit).length === 0}
@@ -176,8 +183,6 @@ export function App() {
         item={item}
         pet={{ ...pet, outfit }}
         xp={xp}
-        // Новая вещь ещё не надета; повторное «надеть» её не снимает.
-        onWear={() => outfit[itemById(item).slot] !== item && wearItem(item)}
         onDone={() => {
           setSave(giftShown);
           // Через navigate: таймер сессии не обходится; подарок уже показан.
@@ -228,7 +233,7 @@ export function App() {
         onNext={() => play(screen.index + 1)}
         onReplay={() => play(screen.index, screen.attempt + 1)}
         onMap={toMap}
-        onHome={toHome}
+        onHome={() => visitHome(level.district)}
       />
     );
   }
@@ -239,8 +244,9 @@ export function App() {
       save={save}
       pet={pet}
       xp={xp}
+      initialDistrict={screen.district}
       onOpen={(index) => play(index)}
-      onHome={toHome}
+      onHome={visitHome}
       onParent={openMenu}
     />
   );

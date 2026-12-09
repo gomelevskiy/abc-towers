@@ -39,6 +39,7 @@ import { RuleStrip } from './RuleStrip';
 import { ResultOverlay } from './ResultOverlay';
 import { TaskBadge } from './TaskBadge';
 import { MapIcon } from './icons';
+import { DistrictEffects } from '../theme/pony/DistrictEffects';
 import { backgroundCss, isDarkDistrict } from '../theme/pony/backgrounds';
 import { Bridge, ButtonFlower, PaintTile, Pit, Stone } from '../theme/pony/Meadow';
 import { PathTile } from '../theme/pony/PathTile';
@@ -376,6 +377,7 @@ export function MeadowScreen({ level, hasNext, parentHints, pet, xp, onComplete,
   const building = phase === 'build';
   return (
     <div className={isDarkDistrict(level.district) ? 'level level--dark' : 'level'} style={{ background: backgroundCss(level.district) }}>
+      <DistrictEffects district={level.district} />
       <header className="level__top">
         <button className="btn btn--round" onClick={onMap} aria-label="Карта">
           <MapIcon />

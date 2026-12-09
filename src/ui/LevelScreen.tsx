@@ -30,6 +30,7 @@ import { followTaken } from '../core/deck';
 import { ResultOverlay } from './ResultOverlay';
 import { TaskBadge } from './TaskBadge';
 import { MapIcon } from './icons';
+import { DistrictEffects } from '../theme/pony/DistrictEffects';
 import { backgroundCss, isDarkDistrict } from '../theme/pony/backgrounds';
 import { failText, taskText, type FailOutcome } from '../content/parentText';
 
@@ -391,6 +392,7 @@ export function LevelScreen({ level, hasNext, parentHints, pet, xp, onComplete, 
 
   return (
     <div className={isDarkDistrict(level.district) ? 'level level--dark' : 'level'} style={{ background: backgroundCss(level.district) }}>
+      <DistrictEffects district={level.district} />
       <header className="level__top">
         <button className="btn btn--round" onClick={onMap} aria-label="Карта">
           <MapIcon />

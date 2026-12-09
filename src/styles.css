@@ -1384,7 +1384,7 @@ button.giftbox:disabled { cursor: default; }
 
 /*
  * Одежда-награда (§7.3). Подарок: коробка падает и качается, крышка слетает, вещь поднимается с искрами, потом
- * кнопки «надеть» (герой в подарке) и ▶. Гардероб: герой крупно, четыре полки; закрытая вещь — силуэт с замочком.
+ * кнопка ▶. Гардероб: герой крупно, четыре полки; закрытая вещь — силуэт с замочком.
  */
 .gift {
   position: fixed;
@@ -1422,7 +1422,6 @@ button.giftbox:disabled { cursor: default; }
   animation: gift-rise 0.75s cubic-bezier(0.3, 1.4, 0.5, 1) 1.35s both;
 }
 .gift__item svg { width: 100%; height: 100%; overflow: visible; }
-.gift__item--worn { animation: gift-worn 0.6s ease-in both; }
 .gift__sparks { position: absolute; left: 50%; top: 90px; width: 0; height: 0; z-index: 4; pointer-events: none; }
 .gift__spark {
   position: absolute;
@@ -1434,11 +1433,8 @@ button.giftbox:disabled { cursor: default; }
 }
 .gift__pet { animation: fade-in 0.4s both; }
 .gift__pet svg { overflow: visible; }
-.gift__pet--worn { animation: spring 0.6s 0.35s both; }
 .gift__buttons { display: flex; align-items: center; gap: 40px; min-height: 130px; }
 .gift__buttons .btn { animation: pop 0.3s ease-out both; }
-.gift__wear { width: 150px; height: 150px; background: linear-gradient(#fdf2f8, #fbcfe8); overflow: visible; }
-.gift__wear svg { overflow: visible; }
 @keyframes gift-drop {
   from { transform: translateY(-110vh); }
   to { transform: none; }
@@ -1456,9 +1452,6 @@ button.giftbox:disabled { cursor: default; }
 @keyframes gift-rise {
   from { transform: translateY(130px) scale(0.3); opacity: 0; }
   to { transform: none; opacity: 1; }
-}
-@keyframes gift-worn {
-  to { transform: translate(260px, 20px) scale(0.3); opacity: 0; }
 }
 @keyframes gift-spark {
   0% { transform: rotate(var(--a)) translateY(0) scale(0.3); opacity: 1; }
@@ -1545,9 +1538,7 @@ button.giftbox:disabled { cursor: default; }
   .gift__box { animation: fade-in 0.4s both; }
   .gift__lid { animation: fade-out 0.4s 1.1s both; }
   .gift__item { animation: fade-in 0.5s 1.3s both; }
-  .gift__item--worn { animation: fade-out 0.4s both; }
   .gift__spark { display: none; }
-  .gift__pet--worn { animation: fade-in 0.4s both; }
   .wardrobe__hop { animation: none; }
 }
 
@@ -1788,4 +1779,131 @@ button.giftbox:disabled { cursor: default; }
 }
 @media (max-height: 700px) and (orientation: landscape) {
   .mg-sample { width: min(116px, calc(var(--puzzle-width) * 0.3)); }
+}
+
+/* Спокойные эффекты поверх фона, за игровым полем и кнопками. */
+.map, .level { position: relative; isolation: isolate; }
+.district-effect { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.district-effect > span { position: absolute; left: var(--x); top: var(--y); width: var(--size); height: var(--size); }
+.district-effect--snow > span {
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 4px #d4e6ff;
+  animation: district-snow var(--beat) var(--lag) linear infinite;
+}
+.district-effect--rain > span {
+  width: 2px;
+  height: calc(var(--size) * 2.8);
+  border-radius: 2px;
+  background: linear-gradient(transparent, #d6f1ff 65%, #69abd0);
+  animation: district-rain calc(var(--beat) * 0.2) var(--lag) linear infinite;
+}
+.district-effect--petals > span {
+  width: calc(var(--size) + 3px);
+  height: calc(var(--size) * 0.9);
+  border-radius: 70% 35% 65% 40%;
+  background: #f693bb;
+  animation: district-petal var(--beat) var(--lag) linear infinite;
+}
+.district-effect--petals > span:nth-child(3n) { background: #fff3fa; }
+.district-effect--stars > span, .district-effect--sparkles > span {
+  background: #fff8cc;
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+  animation: district-twinkle var(--beat) var(--lag) ease-in-out infinite;
+}
+.district-effect--sparkles > span:nth-child(3n) { background: #fbadd9; }
+.district-effect--birds > span {
+  top: calc(12% + (var(--size) - 3px) * 2);
+  width: 22px;
+  height: 12px;
+  color: #536687;
+  animation: district-flock 23s var(--lag) linear infinite;
+}
+.district-effect--birds > span::before, .district-effect--birds > span::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  width: 11px;
+  height: 7px;
+  border-top: 2px solid currentColor;
+  border-radius: 70% 70% 0 0;
+  animation: district-wing 0.88s var(--lag) ease-in-out infinite alternate;
+}
+.district-effect--birds > span::before { left: 0; transform-origin: right center; }
+.district-effect--birds > span::after { right: 0; transform-origin: left center; animation-direction: alternate-reverse; }
+.district-effect--rainbow::before, .district-effect--sun::before {
+  content: '';
+  position: absolute;
+  animation: district-glow 12s ease-in-out infinite alternate;
+}
+.district-effect--rainbow::before {
+  top: 1%;
+  left: 32%;
+  width: 36%;
+  height: 27%;
+  background: radial-gradient(ellipse at 50% 100%, transparent 51%, #c3a5ff 54%, #a9eaff 58%, #b4f7ca 62%, #fff5a8 66%, #fec18e 70%, #ffb6cc 74%, transparent 78%);
+}
+.district-effect--sun::before {
+  inset: 0 0 30%;
+  background: radial-gradient(ellipse at 83% 0%, #fff7c0 0%, #ffe1a466 27%, transparent 63%);
+}
+@keyframes district-snow {
+  0% { opacity: 0; transform: translate(-12px, -20vh); }
+  20%, 72% { opacity: 0.8; }
+  100% { opacity: 0; transform: translate(32px, 42vh); }
+}
+@keyframes district-rain {
+  0% { opacity: 0; transform: translate(0, -18vh) rotate(15deg); }
+  25%, 75% { opacity: 0.52; }
+  100% { opacity: 0; transform: translate(-12vw, 42vh) rotate(15deg); }
+}
+@keyframes district-petal {
+  0% { opacity: 0; transform: translate(-12vw, -4vh) rotate(-35deg); }
+  25%, 70% { opacity: 0.74; }
+  100% { opacity: 0; transform: translate(24vw, 28vh) rotate(205deg); }
+}
+@keyframes district-twinkle {
+  0%, 74%, 100% { opacity: 0.18; transform: scale(0.7); }
+  85% { opacity: 0.9; transform: scale(1.3); }
+}
+@keyframes district-flock {
+  0%, 18% { opacity: 0; transform: translateX(-58vw); }
+  27%, 74% { opacity: 0.8; }
+  87%, 100% { opacity: 0; transform: translate(62vw, -6vh); }
+}
+@keyframes district-wing { from { transform: rotate(-21deg); } to { transform: rotate(20deg); } }
+@keyframes district-glow { from { opacity: 0.2; } to { opacity: 0.56; } }
+@media (prefers-reduced-motion: reduce) {
+  .district-effect > span, .district-effect > span::before, .district-effect > span::after,
+  .district-effect--rainbow::before, .district-effect--sun::before { animation: none; opacity: 0.55; }
+}
+
+.map__weather {
+  position: absolute; top: 16px; left: 50%; translate: -50% 0;
+  display: grid; place-items: center;
+  width: 52px; height: 52px; border: 2px solid #fff; border-radius: 50%;
+  background: #fffae8; font-size: 26px; pointer-events: none;
+}
+.wardrobe__shelves {
+  --wardrobe-item: clamp(43px, min(8.7vw, calc((100dvh - 220px) / 4)), 106px);
+  min-width: 0;
+}
+.wardrobe__item { width: var(--wardrobe-item); height: var(--wardrobe-item); }
+.wardrobe__art { width: 85%; height: 85%; }
+.wardrobe__lock { width: 35%; height: 35%; }
+.wardrobe__pet svg { width: clamp(110px, min(29vw, 62dvh), 360px); height: auto; }
+@media (max-width: 850px) {
+  .wardrobe__shelf { gap: 8px; padding-inline: 8px; }
+}
+@media (max-width: 640px) and (orientation: portrait) {
+  .wardrobe { padding: 10px 12px; overflow-y: auto; }
+  .wardrobe__top { gap: 8px; min-height: 56px; flex-wrap: wrap; }
+  .wardrobe__top .btn--round { width: 56px; height: 56px; min-width: 56px; min-height: 56px; }
+  .wardrobe__top .btn--round .icon { width: 36px; height: 36px; }
+  .wardrobe__hint { flex: 1 1 100%; margin: 0; font-size: 14px; }
+  .wardrobe__main { flex: 0 0 auto; flex-direction: column; padding: 12px 0 8px; }
+  .wardrobe__shelves { --wardrobe-item: clamp(40px, calc((100vw - 83px) / 6), 76px); }
+  .wardrobe__shelf { gap: 6px; padding: 5px 8px 10px; }
+  .wardrobe__item { border-radius: 15px; }
+  .wardrobe__pet svg { width: clamp(135px, 27dvh, 215px); }
 }

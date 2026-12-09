@@ -140,11 +140,39 @@ function Crown({ line }: { line: string }) {
   );
 }
 
-const HATS: Record<string, (p: { line: string }) => ReactNode> = { beanie: Beanie, cap: Cap, wreath: Wreath, crown: Crown };
+function Earmuffs({ line }: { line: string }) {
+  return (
+    <g>
+      <path d="M-10 1 Q-11 -15 0 -15 Q11 -15 10 1" fill="none" stroke={line} strokeWidth={3.8} />
+      <path d="M-10 1 Q-11 -15 0 -15 Q11 -15 10 1" fill="none" stroke="#78b8f5" strokeWidth={2} />
+      {[-9.5, 9.5].map((x) => (
+        <g key={x}>
+          <ellipse cx={x} cy={-0.8} rx={4.6} ry={5.5} fill="#bce8ff" stroke={line} strokeWidth={1.2} />
+          <ellipse cx={x + 0.6} cy={-1.6} rx={2.2} ry={3.5} fill="#eefaff" />
+        </g>
+      ))}
+    </g>
+  );
+}
+
+function Sunhat({ line }: { line: string }) {
+  return (
+    <g>
+      <ellipse cx={0.8} cy={0} rx={14} ry={3} fill="#fde68a" stroke={line} strokeWidth={1.3} />
+      <path d="M-9 -0.5 Q-11 -13 0 -13 Q10 -13 9 -0.5 Q0 2 -9 -0.5 Z" fill="#fdba74" stroke={line} strokeWidth={1.3} />
+      <path d="M-9 -4 Q0 -2 9 -4 L9 -1 Q0 1 -9 -1 Z" fill="#22a89c" />
+      <path d="M-6 -9 Q-2 -12 4 -10" fill="none" stroke="#fff1ce" strokeWidth={1.2} strokeLinecap="round" />
+    </g>
+  );
+}
+
+const HATS: Record<string, (p: { line: string }) => ReactNode> = {
+  beanie: Beanie, cap: Cap, wreath: Wreath, crown: Crown, earmuffs: Earmuffs, sunhat: Sunhat,
+};
 
 /** Шапка на голове героя — в координатах головы спрайта. */
 /** Где на шапке брошь-звезда супер-этапа: спереди, на видной части (у кепки — над козырьком, у веночка — в центре). */
-const BADGE_AT: Partial<Record<ItemId, [number, number]>> = { beanie: [3.5, -7], cap: [3, -6], wreath: [0.2, -4.6] };
+const BADGE_AT: Partial<Record<ItemId, [number, number]>> = { beanie: [3.5, -7], cap: [3, -6], wreath: [0.2, -4.6], earmuffs: [8.8, -1.6], sunhat: [2, -5] };
 
 /**
  * Шапка на голове героя — в координатах головы спрайта.
@@ -181,6 +209,7 @@ const GLASSES: Record<string, { frame: string; lens: string }> = {
   round: { frame: '#3b82f6', lens: '#bae6fd' },
   hearts: { frame: '#ec4899', lens: '#fbcfe8' },
   stars: { frame: '#f59e0b', lens: '#fef08a' },
+  sunglasses: { frame: '#f97316', lens: '#34275b' },
 };
 
 const heart = (x: number, y: number, w: number, h: number) =>
@@ -198,6 +227,9 @@ function lensPath(kind: string, e: EyeSpot): string {
   const w = e.rx * 1.45;
   const h = e.ry * 1.22;
   if (kind === 'hearts') return heart(e.cx, e.cy + h * 0.05, w * 1.05, h * 1.05);
+  if (kind === 'sunglasses') {
+    return `M${e.cx - w} ${e.cy - h * 0.55} Q${e.cx} ${e.cy - h * 1.15} ${e.cx + w} ${e.cy - h * 0.55} Q${e.cx + w * 0.9} ${e.cy + h} ${e.cx} ${e.cy + h} Q${e.cx - w * 0.9} ${e.cy + h} ${e.cx - w} ${e.cy - h * 0.55} Z`;
+  }
   if (kind === 'stars') return fatStar(e.cx, e.cy, h * 1.38, (w / h) * 0.95);
   return `M${e.cx - w} ${e.cy} A ${w} ${h} 0 1 0 ${e.cx + w} ${e.cy} A ${w} ${h} 0 1 0 ${e.cx - w} ${e.cy} Z`;
 }
@@ -230,7 +262,7 @@ export function Glasses({ item, eyes, temples, line = INK }: { item: ItemId; eye
         const d = lensPath(item, e);
         return (
           <g key={e.cx}>
-            <path d={d} fill={g.lens} opacity={0.32} />
+            <path d={d} fill={g.lens} opacity={item === 'sunglasses' ? 0.72 : 0.32} />
             <path d={d} fill="none" stroke={line} strokeWidth={2.5} strokeLinejoin="round" />
             <path d={d} fill="none" stroke={g.frame} strokeWidth={1.4} strokeLinejoin="round" />
           </g>
@@ -297,6 +329,8 @@ const JACKETS: Record<string, { body: string; trim: string; button: string }> = 
   raincoat: { body: '#facc15', trim: '#fef08a', button: '#f97316' },
   sweater: { body: '#f9a8d4', trim: '#fff1f2', button: '#f472b6' },
   starjacket: { body: '#8b5cf6', trim: '#c4b5fd', button: '#fde047' },
+  fleece: { body: '#2a83ba', trim: '#ebfbff', button: '#ffcb74' },
+  poncho: { body: '#2aa78c', trim: '#a7f3d0', button: '#fcd34d' },
 };
 
 /** Узор ткани в рамке box: дождевик — блестящие складки, свитер — полоски, курточка — звёздочки. */
@@ -324,6 +358,15 @@ function Cloth({ item, box, line }: { item: ItemId; box: readonly [number, numbe
         ].map(([fx, fy]) => (
           <path key={`${fx}-${fy}`} d={star(x0 + fx * w, y0 + fy * h, Math.min(w, h) * 0.07)} fill="#fde047" stroke={line} strokeWidth={0.5} strokeLinejoin="round" />
         ))}
+      {item === 'fleece' && [1, 2, 3, 4].map((i) => {
+        const y = y0 + i * h / 5;
+        return <path key={i} d={`M${x0 - 20} ${y} Q${x0 + w / 2} ${y + h * 0.22} ${x1 + 20} ${y}`}
+          fill="none" stroke="#bce8ff" strokeWidth={1.5} opacity={0.55} />;
+      })}
+      {item === 'poncho' && [[0.35, 0.47], [0.61, 0.69], [0.77, 0.3]].map(([x, y]) => (
+        <path key={x} d="M0 -3 Q-4 2 0 3.5 Q4 2 0 -3 Z"
+          transform={`translate(${x0 + w * x} ${y0 + h * y})`} fill="#ccfbf1" />
+      ))}
       {item === 'raincoat' && (
         <path
           d={`M${x0 + w * 0.3} ${y0 + h * 0.2} C ${x0 + w * 0.28} ${y0 + h * 0.5} ${x0 + w * 0.32} ${y0 + h * 0.75} ${x0 + w * 0.3} ${y1}`}
@@ -388,6 +431,8 @@ const BOOTS: Record<string, { body: string; cuff: string; sole: string }> = {
   rubber: { body: '#ef4444', cuff: '#fca5a5', sole: '#991b1b' },
   sneakers: { body: '#38bdf8', cuff: '#ffffff', sole: '#ffffff' },
   fur: { body: '#c08457', cuff: '#ffffff', sole: '#7c4a2a' },
+  snowboots: { body: '#5e75d4', cuff: '#e0f2fe', sole: '#3d488b' },
+  sandals: { body: '#fb916e', cuff: '#ffb165', sole: '#9a523a' },
 };
 
 /** Ботинок на одной лапке; far — дальняя лапка (темнее, как шёрстка дальних ног). */
@@ -405,6 +450,8 @@ export function BootOn({ item, fit, line = INK, far = false }: { item: ItemId; f
   const mx = (x1 + x2) / 2;
   const my = (y1 + y2) / 2;
   const at = (d: number, s: number) => [mx + down[0] * d + along[0] * s, my + down[1] * d + along[1] * s];
+  const open = item === 'sandals';
+  const winter = item === 'fur' || item === 'snowboots';
   const cuffPath = `M${x1} ${y1} L ${x2} ${y2}`;
   return (
     <g className="outfit outfit--boot">
@@ -412,7 +459,7 @@ export function BootOn({ item, fit, line = INK, far = false }: { item: ItemId; f
         <path d={fit.leg} />
       </clipPath>
       <g clipPath={`url(#${clip})`}>
-        <path d={fit.zone} fill={shade(b.body)} />
+        {!open && <path d={fit.zone} fill={shade(b.body)} />}
         {fit.sole && <path d={fit.sole} fill={shade(b.sole)} />}
         {item === 'rubber' &&
           [
@@ -428,7 +475,13 @@ export function BootOn({ item, fit, line = INK, far = false }: { item: ItemId; f
             const [bx, by] = at(d + 0.9, len * 0.28);
             return <path key={d} d={`M${ax} ${ay} L ${bx} ${by}`} stroke="#fff" strokeWidth={0.9} strokeLinecap="round" opacity={far ? 0.6 : 1} />;
           })}
-        {(() => {
+        {open && [3.7, 6].map((d) => {
+          const [ax, ay] = at(d, -len);
+          const [bx, by] = at(d + 0.8, len);
+          const strap = `M${ax} ${ay} L${bx} ${by}`;
+          return <g key={d}><path d={strap} stroke={line} strokeWidth={2.7} /><path d={strap} stroke={shade(b.cuff)} strokeWidth={1.8} /></g>;
+        })}
+        {!open && (() => {
           const [ax, ay] = at(1.5, -len * 0.3);
           const [bx, by] = at(7.5, -len * 0.32);
           return <path d={`M${ax} ${ay} L ${bx} ${by}`} stroke="#fff" strokeWidth={1.1} strokeLinecap="round" opacity={far ? 0.25 : 0.5} />;
@@ -436,9 +489,9 @@ export function BootOn({ item, fit, line = INK, far = false }: { item: ItemId; f
       </g>
       <path d={fit.leg} fill="none" stroke={line} strokeWidth={1.5} clipPath={`url(#${clip})`} />
       {/* Отворот: валик поперёк лапки, чуть шире её; у меховых — пушистый. */}
-      <path d={cuffPath} stroke={line} strokeWidth={item === 'fur' ? 4.6 : 3.8} strokeLinecap="round" />
-      <path d={cuffPath} stroke={shade(b.cuff)} strokeWidth={item === 'fur' ? 3.2 : 2.4} strokeLinecap="round" />
-      {item === 'fur' && <path d={cuffPath} stroke={shade(b.cuff)} strokeWidth={4.2} strokeLinecap="round" strokeDasharray="0.1 2.1" />}
+      {!open && <path d={cuffPath} stroke={line} strokeWidth={winter ? 4.6 : 3.8} strokeLinecap="round" />}
+      {!open && <path d={cuffPath} stroke={shade(b.cuff)} strokeWidth={winter ? 3.2 : 2.4} strokeLinecap="round" />}
+      {winter && <path d={cuffPath} stroke={shade(b.cuff)} strokeWidth={4.2} strokeLinecap="round" strokeDasharray="0.1 2.1" />}
     </g>
   );
 }
@@ -482,6 +535,18 @@ export function ItemArt({ id }: { id: ItemId }) {
     );
   }
   if (slot === 'boots') {
+    if (id === 'sandals') {
+      return (
+        <g stroke={INK} strokeWidth={2.8} strokeLinejoin="round">
+          {[[-4, -10], [14, 6]].map(([x, y]) => (
+            <g key={x} transform={`translate(${x} ${y})`}>
+              <path d="M24 64 Q25 58 34 57 H55 Q71 57 71 65 V72 H24 Z" fill="#e2a56f" />
+              <path d="M48 61 Q47 42 57 40 Q68 43 66 61 Z M32 61 Q28 47 35 46 Q42 47 42 61 Z" fill="#ffb165" />
+            </g>
+          ))}
+        </g>
+      );
+    }
     const fit: BootFit = { leg: BOOT_ICON, zone: 'M0 0 H 100 V 100 H 0 Z', sole: 'M0 74 H 100 V 100 H 0 Z', cuff: [30, 27, 56, 27] };
     return (
       <g>

@@ -10,55 +10,56 @@ const levels = [
   makeLevel({ id: 'b2', district: 2 }),
 ];
 
+const rewards = ITEMS.filter((item) => item.district !== undefined);
+const starters = ITEMS.filter((item) => item.district === undefined).map(({ id }) => id);
+
 describe('outfit: каталог вещей', () => {
-  it('13 вещей — по одной на каждый район 1..13, без повторов', () => {
-    expect(ITEMS).toHaveLength(13);
-    expect(ITEMS.map((i) => i.district)).toEqual(Array.from({ length: 13 }, (_, i) => i + 1));
-    expect(new Set(ITEMS.map((i) => i.id)).size).toBe(13);
+  it('20 вещей без повторов и те же награды районов 1..13', () => {
+    expect(ITEMS).toHaveLength(20);
+    expect(rewards.map((item) => item.district)).toEqual(Array.from({ length: 13 }, (_, i) => i + 1));
+    expect(new Set(ITEMS.map((item) => item.id)).size).toBe(ITEMS.length);
   });
 
   it('у каждого района игры есть вещь', () => {
     for (const d of new Set(LEVELS.map((l) => l.district))) expect(itemOf(d), `район ${d}`).toBeDefined();
   });
 
-  it('4 категории, в каждой 3–4 вещи', () => {
+  it('четыре полки и стартовый выбор в каждой категории', () => {
     expect(SLOTS).toEqual(['hat', 'jacket', 'boots', 'glasses']);
-    for (const slot of SLOTS) {
-      const n = ITEMS.filter((i) => i.slot === slot).length;
-      expect(n, slot).toBeGreaterThanOrEqual(3);
-      expect(n, slot).toBeLessThanOrEqual(4);
-    }
+    for (const slot of SLOTS) expect(ITEMS.some((item) => item.slot === slot && item.district === undefined)).toBe(true);
   });
 
-  it('две вещи одной категории не идут подряд', () => {
-    for (let i = 1; i < ITEMS.length; i++) expect(ITEMS[i].slot).not.toBe(ITEMS[i - 1].slot);
+  it('две награды одной категории не идут подряд', () => {
+    for (let i = 1; i < rewards.length; i++) expect(rewards[i].slot).not.toBe(rewards[i - 1].slot);
   });
 });
 
 describe('outfit: открытые вещи', () => {
-  it('ничего не пройдено — ничего не открыто', () => {
-    expect(unlockedItems(levels, {})).toEqual([]);
+  it('стартовые вещи доступны без звёзд и не дают подарков', () => {
+    expect(unlockedItems(levels, {})).toEqual(starters);
+    expect(unlockedItems(levels, {})).toHaveLength(7);
+    expect(newItems(levels, {}, {})).toEqual([]);
   });
 
-  it('район открывает вещь, только когда все его уровни пройдены хотя бы на 1★', () => {
-    expect(unlockedItems(levels, { a1: 3 })).toEqual([]);
-    expect(unlockedItems(levels, { a1: 3, a2: 1 })).toEqual([itemOf(1)!.id]);
-    expect(unlockedItems(levels, { a1: 1, a2: 1, b1: 2, b2: 1 })).toEqual([itemOf(1)!.id, itemOf(2)!.id]);
+  it('район открывает награду, только когда все его уровни пройдены хотя бы на 1★', () => {
+    expect(unlockedItems(levels, { a1: 3 })).toEqual(starters);
+    expect(unlockedItems(levels, { a1: 3, a2: 1 })).toEqual([itemOf(1)!.id, ...starters]);
+    expect(unlockedItems(levels, { a1: 1, a2: 1, b1: 2, b2: 1 })).toEqual([itemOf(1)!.id, itemOf(2)!.id, ...starters]);
   });
 
   it('звёзды 0 и неизвестные уровни не считаются', () => {
-    expect(unlockedItems(levels, { a1: 0, a2: 2, zz: 3 })).toEqual([]);
+    expect(unlockedItems(levels, { a1: 0, a2: 2, zz: 3 })).toEqual(starters);
   });
 
   it('новые вещи — открытые после уровня, которых не было до', () => {
     expect(newItems(levels, { a1: 3 }, { a1: 3, a2: 1 })).toEqual([itemOf(1)!.id]);
     expect(newItems(levels, { a1: 3, a2: 1 }, { a1: 3, a2: 3 })).toEqual([]);
-    expect(newItems(levels, { a1: 1, a2: 1 }, { a1: 1, a2: 1, b1: 1 })).toEqual([]);
+    expect(newItems(levels, { a1: 1, a2: 1, b1: 1 }, { a1: 1, a2: 1, b1: 1 })).toEqual([]);
   });
 
-  it('все уровни игры открывают все 13 вещей', () => {
+  it('все уровни игры открывают весь гардероб', () => {
     const all = Object.fromEntries(LEVELS.map((l) => [l.id, 1]));
-    expect(unlockedItems(LEVELS, all)).toHaveLength(13);
+    expect(unlockedItems(LEVELS, all)).toHaveLength(ITEMS.length);
   });
 });
 

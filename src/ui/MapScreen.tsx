@@ -7,6 +7,8 @@ import { stageOf, type Pet } from '../pet/pet';
 import { GearButton } from './GearButton';
 import { HomeIcon, LockIcon, STAR_PATH, TurnIcon } from './icons';
 import { backgroundCss } from '../theme/pony/backgrounds';
+import { DistrictEffects } from '../theme/pony/DistrictEffects';
+import { districtWeather } from '../theme/pony/districtScenes';
 
 const STEP_X = 150;
 const PAD = 100;
@@ -36,9 +38,10 @@ interface Props {
   save: SaveData;
   pet: Pet;
   xp: number;
+  initialDistrict?: number;
   onOpen(index: number): void;
   /** Домик пони 🏠 (§6, §7). */
-  onHome(): void;
+  onHome(district: number): void;
   /** Родительское меню: шестерёнка с удержанием (§6). */
   onParent(): void;
 }
@@ -48,14 +51,15 @@ function districtsOf(levels: readonly Level[]): number[] {
   return [...new Set(levels.map((l) => l.district))];
 }
 
-export function MapScreen({ levels, save, pet, xp, onOpen, onHome, onParent }: Props) {
+export function MapScreen({ levels, save, pet, xp, initialDistrict, onOpen, onHome, onParent }: Props) {
   const districts = districtsOf(levels);
   const current = currentIndex(levels, save);
   // Всё пройдено — пони стоит у последнего уровня, но ничего не мигает «текущим».
   const ponyIndex = current ?? levels.length - 1;
-  const [page, setPage] = useState(() => districts.indexOf(levels[ponyIndex].district));
+  const [page, setPage] = useState(() => Math.max(0, districts.indexOf(initialDistrict ?? levels[ponyIndex].district)));
 
   const district = districts[page];
+  const weather = districtWeather(district);
   // Глобальные индексы уровней этой страницы — по ним открываются уровни и считается прогресс.
   const onPage = levels.flatMap((l, i) => (l.district === district ? [i] : []));
   const points = onPage.map((_, j) => pointFor(j));
@@ -65,10 +69,12 @@ export function MapScreen({ levels, save, pet, xp, onOpen, onHome, onParent }: P
 
   return (
     <div className="map" style={{ background: backgroundCss(district) }}>
+      <DistrictEffects key={district} district={district} />
       {/* Сердечек нет — 🏠 мигает: пони пора покормить. */}
-      <button className={pet.energy === 0 ? 'btn btn--round map__home btn--pulse' : 'btn btn--round map__home'} onClick={onHome} aria-label="Домик">
+      <button className={pet.energy === 0 ? 'btn btn--round map__home btn--pulse' : 'btn btn--round map__home'} onClick={() => onHome(district)} aria-label="Домик">
         <HomeIcon />
       </button>
+      <span className="map__weather" role="img" aria-label={weather.label}>{weather.icon}</span>
       <GearButton className="map__gear" onOpen={onParent} />
       <button
         className="btn btn--round map__turn"

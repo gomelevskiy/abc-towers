@@ -8,7 +8,7 @@ import { PetFigure } from './PetFigure';
 import { HomeIcon, LockIcon } from './icons';
 
 /** Строка для взрослого (§7.3): одна, приглушённая, без имени героя. */
-export const WARDROBE_HINT = 'Вещи — награда за пройденные районы. Нажми, чтобы надеть или снять.';
+export const WARDROBE_HINT = 'Нажми на вещь, чтобы надеть или снять. Новая одежда открывается за пройденные районы.';
 
 /** Радость после переодевания. */
 const HAPPY_MS = 900;
@@ -16,7 +16,7 @@ const HAPPY_MS = 900;
 interface Props {
   pet: Pet;
   xp: number;
-  /** Открытые вещи — из звёзд районов. */
+  /** Стартовые вещи и награды из звёзд районов. */
   unlocked: readonly ItemId[];
   parentHints: boolean;
   /** Тап по открытой вещи: надеть или снять (в категории одна вещь). */
@@ -29,6 +29,8 @@ interface Props {
  * тап надевает/снимает (надетая — в золотой рамке); закрытая — серый силуэт с замочком. Без текста для ребёнка.
  */
 export function WardrobeScreen({ pet, xp, unlocked, parentHints, onWear, onHome }: Props) {
+  const available = new Set(unlocked);
+  const clothes = [...ITEMS.filter(({ id }) => available.has(id)), ...ITEMS.filter(({ id }) => !available.has(id))];
   const [mood, setMood] = useState<PonyMood>('idle');
   const [tick, setTick] = useState(0);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -59,8 +61,8 @@ export function WardrobeScreen({ pet, xp, unlocked, parentHints, onWear, onHome 
         <div className="wardrobe__shelves">
           {SLOTS.map((slot) => (
             <div key={slot} className="wardrobe__shelf">
-              {ITEMS.filter((i) => i.slot === slot).map(({ id }) => {
-                const open = unlocked.includes(id);
+              {clothes.filter((i) => i.slot === slot).map(({ id }) => {
+                const open = available.has(id);
                 const on = pet.outfit[slot] === id;
                 return (
                   <button

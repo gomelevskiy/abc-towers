@@ -14,7 +14,7 @@ describe('Гардероб (§7.3)', () => {
       <WardrobeScreen pet={pet} xp={50} unlocked={['beanie', 'rubber', 'round']} parentHints={parentHints} onWear={() => {}} onHome={() => {}} />,
     );
 
-  it('все 13 вещей на 4 полках; закрытые — с замочком и выключены', () => {
+  it('все вещи на 4 полках; закрытые — с замочком и выключены', () => {
     const html = draw(true);
     expect(count(html, 'wardrobe__shelf')).toBe(4);
     expect(count(html, 'wardrobe__item')).toBe(ITEMS.length);
@@ -38,8 +38,8 @@ describe('Гардероб (§7.3)', () => {
 });
 
 describe('Подарок (§7.3)', () => {
-  it('коробка и вещь без текста; кнопки появляются после анимации', () => {
-    const html = renderToStaticMarkup(<GiftScreen item="crown" pet={pet} xp={50} onWear={() => {}} onDone={() => {}} />);
+  it('коробка и вещь без текста; кнопка продолжения появляется после анимации', () => {
+    const html = renderToStaticMarkup(<GiftScreen item="crown" pet={pet} xp={50} onDone={() => {}} />);
     expect(count(html, 'gift__box')).toBe(1);
     expect(count(html, 'gift__item')).toBe(1);
     expect(html).not.toMatch(/<button/);

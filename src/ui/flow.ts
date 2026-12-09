@@ -3,12 +3,12 @@
  * App вызывает их на каждую навигацию: здесь проверяется подарок за район.
  */
 
-import type { ItemId } from '../pet/outfit';
+import { itemById, type ItemId } from '../pet/outfit';
 import type { SaveData } from '../storage/save';
 import type { GameId } from './minigames/MiniGameScreen';
 
 export type Screen =
-  | { name: 'map' }
+  | { name: 'map'; district?: number }
   | { name: 'home' }
   | { name: 'sleepy' }
   | { name: 'games' }
@@ -21,7 +21,7 @@ export type Screen =
 /** Ждущий подарок — только вещь открытого района (защита от ручных правок и старых веток). */
 export function pendingGift(save: SaveData, unlocked: readonly ItemId[]): ItemId | null {
   const item = save.pet?.giftPending;
-  return item && unlocked.includes(item) ? item : null;
+  return item && unlocked.includes(item) && itemById(item).district !== undefined ? item : null;
 }
 
 /** Показать подарок перед переходом. При выходе с самого подарка withGift = false. */

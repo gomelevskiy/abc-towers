@@ -9,6 +9,7 @@ import type { PonyMood } from '../theme/pony/Pony';
 import { PET_PALETTE } from '../theme/pony/palette';
 import { walkingStage } from '../theme/pony/PetSprite';
 import { HoofMark, MarkFrame, Rainbow, Route } from '../theme/pony/Quiz';
+import { DistrictEffects } from '../theme/pony/DistrictEffects';
 import { backgroundCss, isDarkDistrict } from '../theme/pony/backgrounds';
 import { stageOf, type Pet } from '../pet/pet';
 import { Board, CELL, type PonyLook } from './Board';
@@ -201,6 +202,7 @@ export function QuizScreen({ level, hasNext, parentHints, pet, xp, onComplete, o
 
   return (
     <div className={isDarkDistrict(level.district) ? 'level level--dark' : 'level'} style={{ background: backgroundCss(level.district) }}>
+      <DistrictEffects district={level.district} />
       <header className="level__top">
         <button className="btn btn--round" onClick={onMap} aria-label="Карта">
           <MapIcon />
