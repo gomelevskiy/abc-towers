@@ -17,7 +17,7 @@ export interface Settings {
   jingles: boolean;
 }
 
-export const DEFAULT_SETTINGS: Settings = { timerMin: 0, unlockAll: false, parentHints: true, jingles: true };
+export const DEFAULT_SETTINGS: Settings = { timerMin: 20, unlockAll: false, parentHints: true, jingles: true };
 
 export interface SaveData {
   version: 5;

@@ -10,21 +10,15 @@ describe('навигация и подарок (§7.3, §8)', () => {
   const targets: Screen[] = [{ name: 'map' }, { name: 'home' }, { name: 'level', index: 7, attempt: 0 }, { name: 'level', index: 6, attempt: 1 }];
 
   it('ждущий подарок перехватывает ▶, ещё раз, карту и домик и ведёт потом туда же', () => {
-    for (const next of targets) expect(route(save('beanie'), open, next, false)).toEqual({ name: 'gift', item: 'beanie', next });
+    for (const next of targets) expect(route(save('beanie'), open, next)).toEqual({ name: 'gift', item: 'beanie', next });
   });
 
   it('без подарка — обычная навигация', () => {
-    for (const next of targets) expect(route(save(), open, next, false)).toEqual(next);
+    for (const next of targets) expect(route(save(), open, next)).toEqual(next);
   });
 
-  it('время сессии вышло: сначала подарок, потом «спокойной ночи»', () => {
-    expect(route(save('beanie'), open, { name: 'map' }, true)).toEqual({ name: 'gift', item: 'beanie', next: { name: 'night' } });
-    expect(route(save(), open, { name: 'map' }, true)).toEqual({ name: 'night' });
-  });
-
-  it('уход с подарка: без нового перехвата, но таймер действует', () => {
-    expect(route(save('beanie'), open, { name: 'map' }, false, false)).toEqual({ name: 'map' });
-    expect(route(save('beanie'), open, { name: 'level', index: 7, attempt: 0 }, true, false)).toEqual({ name: 'night' });
+  it('уход с подарка не показывает его повторно', () => {
+    expect(route(save('beanie'), open, { name: 'map' }, false)).toEqual({ name: 'map' });
   });
 
   it('после загрузки подарок показывается сразу; вещь закрытого района — нет', () => {

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { LEVELS } from '../content/levels';
 import { load, persist, type SaveData, type Settings } from '../storage/save';
 import { finishLevel, giftShown, resetProgress as resetSave, saveColoring } from '../storage/progress';
@@ -11,7 +11,7 @@ import { MeadowScreen } from './MeadowScreen';
 import { MapScreen } from './MapScreen';
 import { NightScreen } from './NightScreen';
 import { ParentMenu } from './ParentMenu';
-import { sessionExpired } from '../parent/timer';
+import { loadSessionStart, remainingSessionMs, sessionExpired, storeSessionStart } from '../parent/timer';
 import { SleepyScreen } from './SleepyScreen';
 import { GamesScreen } from './minigames/GamesScreen';
 import { MiniGameScreen } from './minigames/MiniGameScreen';
@@ -27,10 +27,12 @@ export function App() {
   /** Подарок, не показанный до перезагрузки, ждёт в сохранении и показывается сразу (§7.3). */
   const [screen, setScreen] = useState<Screen>(() => initialScreen(save, unlockedItems(LEVELS, save.levels)));
 
-  const playJingle = useJingles(save.settings.jingles);
+  const [startedAt, setStartedAt] = useState(() => loadSessionStart(Date.now()));
+  const [resting, setResting] = useState(() => save.pet !== null && sessionExpired(startedAt, save.settings.timerMin, Date.now()));
   const [menu, setMenu] = useState(false);
-  /** Начало отсчёта таймера — только в памяти (не в сохранении): загрузка страницы, смена таймера, закрытие меню. */
-  const startedAt = useRef(Date.now());
+  const playJingle = useJingles(save.settings.jingles && !resting);
+  const hasPet = save.pet !== null;
+  const timerMin = save.settings.timerMin;
   /** Открытые вещи — из звёзд (unlockAll звёзд не пишет, значит и вещей не даёт). */
   const unlocked = useMemo(() => unlockedItems(LEVELS, save.levels), [save.levels]);
   const outfit = useMemo(() => wornOutfit(save.pet?.outfit ?? {}, unlocked), [save.pet?.outfit, unlocked]);
@@ -39,39 +41,65 @@ export function App() {
     persist(save);
   }, [save]);
 
-  /**
-   * Любая смена экрана: если время вышло — вместо неё «спокойной ночи»; если ждёт подарок за район — сначала он.
-   * Пока ребёнок на уровне, экран не меняется.
-   */
-  const navigate = (next: Screen, withGift = true) =>
-    setScreen(route(save, unlocked, next, sessionExpired(startedAt.current, save.settings.timerMin, Date.now()), withGift));
+  useEffect(() => {
+    if (!hasPet) return;
+    storeSessionStart(startedAt);
+    let timeout: ReturnType<typeof setTimeout> | undefined;
+    function checkDeadline() {
+      clearTimeout(timeout);
+      const remaining = remainingSessionMs(startedAt, timerMin, Date.now());
+      if (remaining === null) return;
+      if (remaining === 0) setResting(true);
+      else timeout = setTimeout(checkDeadline, remaining);
+    }
+    checkDeadline();
+    document.addEventListener('visibilitychange', checkDeadline);
+    return () => {
+      clearTimeout(timeout);
+      document.removeEventListener('visibilitychange', checkDeadline);
+    };
+  }, [hasPet, startedAt, timerMin]);
+
+  const navigate = (next: Screen, withGift = true) => {
+    if (resting) return;
+    setScreen(route(save, unlocked, next, withGift));
+    if (sessionExpired(startedAt, timerMin, Date.now())) setResting(true);
+  };
+
+  function startSession() {
+    setStartedAt(Date.now());
+    setResting(false);
+  }
+
   const openMenu = useCallback(() => setMenu(true), []);
   const closeMenu = () => {
-    startedAt.current = Date.now();
+    if (resting || sessionExpired(startedAt, timerMin, Date.now())) startSession();
     setMenu(false);
-    if (screen.name === 'night') setScreen({ name: 'map' });
   };
   const changeSettings = (settings: Settings) => {
-    if (settings.timerMin !== save.settings.timerMin) startedAt.current = Date.now();
+    if (settings.timerMin !== timerMin) setStartedAt(Date.now());
     setSave((s) => ({ ...s, settings }));
   };
   const resetProgress = () => {
     setSave(resetSave);
-    startedAt.current = Date.now();
+    startSession();
     setMenu(false);
     setScreen({ name: 'map' });
   };
 
   const restoreProgress = (restored: SaveData) => {
     setSave(restored);
-    startedAt.current = Date.now();
+    startSession();
     setMenu(false);
     setScreen(initialScreen(restored, unlockedItems(LEVELS, restored.levels)));
   };
 
   // Питомца ещё нет (первый запуск или старое сохранение) — сначала выбор яйца (§7).
   if (!save.pet) {
-    return <EggScreen xp={xpOf(save.levels)} onChoose={(color, hero) => setSave((s) => ({ ...s, pet: newPet(color, hero) }))} />;
+    return <EggScreen xp={xpOf(save.levels)} onChoose={(color, hero) => {
+      startSession();
+      setSave((s) => ({ ...s, pet: newPet(color, hero) }));
+    }} />;
   }
 
   const pet = save.pet;
@@ -89,7 +117,8 @@ export function App() {
   return (
     <JingleContext.Provider value={playJingle}>
       <OutfitContext.Provider value={outfit}>
-        {renderScreen()}
+        <div className="game-screen" hidden={resting}>{renderScreen()}</div>
+        {resting && <NightScreen pet={pet} xp={xp} onParent={openMenu} />}
         {menu && (
           <ParentMenu
             settings={save.settings}
@@ -99,6 +128,7 @@ export function App() {
             onReset={resetProgress}
             save={save}
             onRestore={restoreProgress}
+            resting={resting}
             onClose={closeMenu}
           />
         )}
@@ -107,10 +137,6 @@ export function App() {
   );
 
   function renderScreen() {
-  if (screen.name === 'night') {
-    return <NightScreen pet={pet} xp={xp} onParent={openMenu} />;
-  }
-
   if (screen.name === 'sleepy') {
     return <SleepyScreen pet={pet} xp={xp} onHome={toHome} onMap={toMap} />;
   }

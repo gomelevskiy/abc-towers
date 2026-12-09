@@ -862,6 +862,8 @@ button.strip__chip { border: none; padding: 0; font-family: inherit; cursor: poi
 .overlay__apples { display: flex; align-items: center; gap: 2px; font-size: 34px; }
 .overlay__apple { animation: pop 0.35s ease-out both; }
 
+.game-screen { height: 100%; }
+
 /* Сонная пони (§7): нет сердечек — зевает, «Zzz», мигает домик. */
 .sleepy {
   position: relative;
@@ -971,6 +973,7 @@ button.strip__chip { border: none; padding: 0; font-family: inherit; cursor: poi
     radial-gradient(120% 40% at 50% 112%, #3b3a7a 60%, transparent 61%),
     linear-gradient(#141a4a, #2b2f7a 60%, #4c3f8f);
 }
+.night__message { margin: 0; color: #fff; font-size: clamp(24px, 5vw, 40px); font-weight: 800; }
 .night__gear { position: absolute; top: 16px; left: 24px; }
 .pmenu { z-index: 10; }
 .pmenu__card { max-height: 92dvh; overflow: auto; align-items: stretch; gap: 14px; width: min(760px, 94vw); padding: 28px 40px; font-size: 20px; color: var(--ink); }

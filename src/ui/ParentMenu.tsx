@@ -12,6 +12,7 @@ interface Props {
   onReset(): void;
   save: SaveData;
   onRestore(save: SaveData): void;
+  resting: boolean;
   onClose(): void;
 }
 
@@ -30,7 +31,7 @@ function Toggle({ label, note, on, onToggle }: { label: string; note: string; on
 }
 
 /** Настройки игры и перенос прогресса. */
-export function ParentMenu({ settings, onChange, hero, onHero, onReset, save, onRestore, onClose }: Props) {
+export function ParentMenu({ settings, onChange, hero, onHero, onReset, save, onRestore, resting, onClose }: Props) {
   const [confirming, setConfirming] = useState(false);
   const [backup, setBackup] = useState<SaveData | null>(null);
   const [backupError, setBackupError] = useState(false);
@@ -83,7 +84,7 @@ export function ParentMenu({ settings, onChange, hero, onHero, onReset, save, on
         <div className="pmenu__row">
           <div>
             <div className="pmenu__label">Таймер сессии</div>
-            <div className="pmenu__note">По окончании питомец засыпает; продолжить можно только отсюда.</div>
+            <div className="pmenu__note">Когда время выйдет, питомец уснёт. Продолжить игру можно здесь.</div>
           </div>
           <div className="pmenu__timer" role="radiogroup" aria-label="Таймер сессии">
             {TIMER_OPTIONS.map((m) => (
@@ -170,7 +171,7 @@ export function ParentMenu({ settings, onChange, hero, onHero, onReset, save, on
           )}
         </div>
         <button className="pmenu__close" onClick={onClose}>
-          Закрыть
+          {resting ? 'Продолжить игру' : 'Закрыть'}
         </button>
       </div>
     </div>

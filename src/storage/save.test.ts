@@ -13,7 +13,7 @@ function memory(initial: Record<string, string> = {}): KV {
 }
 
 const stored = (value: unknown) => memory({ [SAVE_KEY]: JSON.stringify(value) });
-const defaults = { timerMin: 0, unlockAll: false, parentHints: true, jingles: true } as const;
+const defaults = { timerMin: 20, unlockAll: false, parentHints: true, jingles: true } as const;
 const pet = { color: 'mint', energy: 3, apples: 2, hero: 'pony', outfit: {} } as const;
 const dragon = { ...pet, hero: 'dragon' } as const;
 /** Питомец из сохранений до версии 4 — без героя. */

@@ -16,7 +16,10 @@ problem-solving.
 - Find nine activities in the toy box, including mazes and shortest paths, spot
   the difference, letter and syllable practice, and 16 coloring pictures.
 - Hold the gear on the map for three seconds to open the parent menu. It includes
-  a session timer, parent hints, victory sounds, and save controls.
+  a session timer, parent hints, victory sounds, and save controls. New games
+  default to 20 minutes. When the time is up, the companion rests and an adult
+  can resume the current activity from the parent menu. Existing timer choices
+  are kept.
 
 ## Save and continue
 

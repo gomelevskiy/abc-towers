@@ -9,7 +9,7 @@ interface Props {
   onParent(): void;
 }
 
-/** Таймер вышел: «спокойной ночи». Без текста; выйти можно только через шестерёнку с удержанием. */
+/** Таймер вышел: «спокойной ночи». Продолжение доступно через родительское меню. */
 export function NightScreen({ pet, xp, onParent }: Props) {
   return (
     <div className="sleepy night">
@@ -18,6 +18,7 @@ export function NightScreen({ pet, xp, onParent }: Props) {
         <PetFigure stage={stageOf(xp)} color={pet.color} hero={pet.hero} size={380} mood="sleepy" />
         <Snore />
       </div>
+      <p className="night__message" role="status">Пора отдохнуть</p>
     </div>
   );
 }
