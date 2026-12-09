@@ -5,9 +5,6 @@ import { GameShell } from './GameShell';
 import type { RoundProps } from './MiniGameScreen';
 import { useGameFx } from './useGameFx';
 
-/** Поле в пропорциях картинки замка 1312×816. */
-const BOARD_W = 540;
-const BOARD_H = 336;
 /** Сдвиг указателя, после которого нажатие становится перетаскиванием. */
 const DRAG_PX = 8;
 
@@ -30,8 +27,6 @@ export function PuzzleGame({ round, start, ...shell }: RoundProps) {
   const [ghost, setGhost] = useState<{ piece: number; x: number; y: number } | null>(null);
   const drag = useRef<Drag | null>(null);
   const fx = useGameFx();
-  const cellW = BOARD_W / cols;
-  const cellH = BOARD_H / rows;
 
   const pieceCss = (piece: number): CSSProperties => ({ backgroundImage: `url("${image}")`, ...pieceStyle(piece, cols, rows, CASTLE_CROP) });
 
@@ -79,9 +74,9 @@ export function PuzzleGame({ round, start, ...shell }: RoundProps) {
 
   return (
     <GameShell {...shell} hint={PUZZLE_HINT} mood={fx.mood} won={fx.won}>
-      <div className="mg-puzzle" style={{ '--cw': `${cellW}px`, '--ch': `${cellH}px`, '--cols': cols } as CSSProperties}>
+      <div className="mg-puzzle" style={{ '--cols': cols, '--rows': rows } as CSSProperties}>
         <div className="mg-puzzle__left">
-          <div className={`mg-board${puzzleDone(state) ? ' mg-board--done' : ''}`} style={{ width: BOARD_W, height: BOARD_H }}>
+          <div className={`mg-board${puzzleDone(state) ? ' mg-board--done' : ''}`}>
             {state.placed.map((placed, cell) => (
               <button
                 key={cell}

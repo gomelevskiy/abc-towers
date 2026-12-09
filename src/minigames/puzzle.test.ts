@@ -3,8 +3,8 @@ import { mulberry32 } from './rng';
 import { CASTLE_CROP, DISTRICTS, PUZZLE_DISTRICTS, PUZZLE_HINT, castleOf, newPuzzle, pieceStyle, place, puzzleDone, puzzleSizeOf, trayOrder } from './puzzle';
 
 describe('puzzle sizes', () => {
-  it('2×2 → 3×2 → 3×3, then 3×3 again', () => {
-    expect([0, 1, 2, 3, 9].map((n) => puzzleSizeOf(n)).map((s) => `${s.cols}x${s.rows}`)).toEqual(['2x2', '3x2', '3x3', '3x3', '3x3']);
+  it('2×2 → 3×2 → 3×3 → 4×3, then 4×3 again', () => {
+    expect([0, 1, 2, 3, 9].map((n) => puzzleSizeOf(n)).map((s) => `${s.cols}x${s.rows}`)).toEqual(['2x2', '3x2', '3x3', '4x3', '4x3']);
   });
   it('castles go round all 13 districts', () => {
     expect([0, 1, 2, 3, 4, 5].map((r) => castleOf(9, r))).toEqual([9, 10, 11, 12, 13, 1]);
@@ -16,8 +16,8 @@ describe('puzzle sizes', () => {
 
 describe('trayOrder', () => {
   const isDerangement = (order: number[]) => order.every((p, i) => p !== i);
-  it('is a permutation with no piece in its own place (2×2, 3×2, 3×3)', () => {
-    for (const n of [4, 6, 9]) {
+  it('is a permutation with no piece in its own place (2×2, 3×2, 3×3, 4×3)', () => {
+    for (const n of [4, 6, 9, 12]) {
       for (let seed = 1; seed <= 200; seed++) {
         const order = trayOrder(n, mulberry32(seed));
         expect([...order].sort((a, b) => a - b)).toEqual(Array.from({ length: n }, (_, i) => i));
@@ -26,7 +26,7 @@ describe('trayOrder', () => {
     }
   });
   it('does not hang on a constant rng: falls back to a cyclic shift', () => {
-    for (const n of [4, 6, 9]) {
+    for (const n of [4, 6, 9, 12]) {
       for (const c of [0, 0.5, 0.999]) {
         const order = trayOrder(n, () => c);
         expect(isDerangement(order)).toBe(true);

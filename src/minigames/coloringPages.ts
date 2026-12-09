@@ -4,7 +4,7 @@
  * Детали (глаза, улыбки, верёвочки) — поверх, без касаний и без заливки цветом палитры.
  */
 
-export const PAGE_IDS = ['castle', 'unicorn', 'dragon', 'rainbow', 'house', 'flower', 'gift', 'balloon', 'rocket', 'butterfly', 'fish', 'owl'] as const;
+export const PAGE_IDS = ['castle', 'unicorn', 'dragon', 'rainbow', 'house', 'flower', 'gift', 'balloon', 'rocket', 'butterfly', 'fish', 'owl', 'sailboat', 'kite', 'snail', 'snowman'] as const;
 export type PageId = (typeof PAGE_IDS)[number];
 
 export interface Detail {
@@ -293,12 +293,70 @@ export const PAGES: readonly Page[] = [
     ],
     details: [eye(173, 149, 8), eye(227, 149, 8), { d: 'M180 226 Q190 238 200 226 Q210 238 220 226 M190 247 Q200 259 210 247' }],
   },
+  {
+    id: 'sailboat',
+    regions: [
+      SKY, circle(315, 69, 34), cloud(74, 81, 0.65),
+      'M10 294 Q68 274 126 294 T242 294 T390 294 V354 Q390 390 354 390 H46 Q10 390 10 354 Z',
+      'M90 295 H310 L270 352 H130 Z',
+      rect(82, 280, 236, 20, 7),
+      rect(194, 89, 12, 193, 5),
+      poly(208, 112, 208, 265, 322, 265),
+      poly(190, 160, 190, 265, 103, 265),
+      poly(204, 91, 254, 107, 204, 129),
+      circle(200, 322, 15), circle(150, 324, 11), circle(250, 324, 11),
+    ],
+    details: [{ d: 'M33 337 Q53 324 73 337 M306 367 Q329 354 359 365' }],
+  },
+  {
+    id: 'kite',
+    regions: [
+      SKY, GROUND, circle(308, 83, 33), cloud(78, 115, 0.65),
+      poly(188, 58, 112, 146, 188, 146),
+      poly(188, 58, 266, 146, 188, 146),
+      poly(112, 146, 188, 146, 188, 241),
+      poly(188, 146, 266, 146, 188, 241),
+      poly(194, 273, 218, 278, 243, 264, 242, 292, 218, 285, 198, 300),
+      poly(204, 326, 226, 324, 251, 308, 255, 337, 226, 332, 209, 353),
+      ellipse(69, 342, 22, 12), circle(68, 332, 12),
+    ],
+    details: [{ d: 'M188 241 Q194 265 218 281 T226 328 Q244 353 235 375' }],
+  },
+  {
+    id: 'snail',
+    regions: [
+      SKY, GROUND, circle(308, 75, 38), cloud(89, 88, 0.72),
+      'M48 294 Q62 278 97 288 H218 Q247 287 260 263 L274 226 Q285 203 312 209 Q344 217 344 253 Q344 292 320 319 Q302 339 262 340 H86 Q52 340 48 294 Z',
+      circle(160, 225, 77), circle(160, 225, 52), circle(160, 225, 26),
+      circle(279, 196, 16), circle(326, 189, 16),
+      ellipse(319, 266, 13, 9), ellipse(95, 360, 24, 9),
+    ],
+    details: [
+      { d: 'M280 210 L287 220 M326 205 L319 216 M301 281 Q314 291 327 278' },
+      eye(283, 198, 4), eye(330, 190, 4),
+    ],
+  },
+  {
+    id: 'snowman',
+    regions: [
+      SKY, GROUND, circle(74, 71, 27), cloud(308, 85, 0.66),
+      poly(106, 256, 64, 224, 71, 215, 115, 244),
+      poly(285, 249, 335, 219, 342, 229, 292, 263),
+      ellipse(200, 266, 89, 79), circle(200, 162, 62),
+      poly(200, 166, 242, 174, 200, 184),
+      rect(146, 71, 108, 39, 7), rect(126, 104, 148, 18, 8),
+      rect(143, 208, 114, 22, 10), rect(229, 229, 26, 50, 7),
+      circle(200, 255, 9), circle(200, 286, 9), circle(200, 316, 9),
+    ],
+    details: [eye(179, 151, 6), eye(220, 151, 6), { d: 'M183 191 Q200 203 217 191' }],
+  },
 ];
 
 export const PAGE_NAMES: Record<PageId, string> = {
   castle: 'Замок', unicorn: 'Единорог', dragon: 'Дракончик', rainbow: 'Радуга',
   house: 'Домик', flower: 'Цветок', gift: 'Подарок', balloon: 'Воздушный шар',
   rocket: 'Ракета', butterfly: 'Бабочка', fish: 'Рыбка', owl: 'Сова',
+  sailboat: 'Парусник', kite: 'Воздушный змей', snail: 'Улитка', snowman: 'Снеговик',
 };
 
 export const pageById = (id: PageId): Page => PAGES.find((p) => p.id === id)!;

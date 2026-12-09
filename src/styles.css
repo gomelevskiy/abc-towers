@@ -1156,7 +1156,14 @@ button.strip__chip { border: none; padding: 0; font-family: inherit; cursor: poi
 .mg-odd__item--rest { opacity: 0.5; transition: opacity 0.3s; }
 
 /* Пазл: поле и бледный образец слева, лоток справа. */
-.mg-puzzle { display: flex; gap: 48px; align-items: flex-start; }
+.mg-puzzle {
+  --puzzle-width: min(540px, calc((100vw - 120px) / 2), calc((100dvh - 195px) * 1.6));
+  --cw: calc(var(--puzzle-width) / var(--cols));
+  --ch: calc(var(--puzzle-width) * 0.622 / var(--rows));
+  display: flex;
+  gap: clamp(18px, 3vw, 48px);
+  align-items: flex-start;
+}
 .mg-puzzle__left { display: flex; flex-direction: column; align-items: center; gap: 18px; }
 .mg-board {
   display: grid;
@@ -1171,14 +1178,14 @@ button.strip__chip { border: none; padding: 0; font-family: inherit; cursor: poi
 .mg-cell--placed { border: none; cursor: default; animation: spring 0.35s ease-out; }
 .mg-board--done .mg-cell--placed { animation: none; }
 .mg-sample {
-  width: 216px;
-  height: 134px;
+  width: min(216px, calc(var(--puzzle-width) * 0.4));
+  aspect-ratio: 216 / 134;
   border-radius: 12px;
   background-repeat: no-repeat;
   opacity: 0.45;
   box-shadow: 0 0 0 5px rgba(255, 255, 255, 0.8);
 }
-.mg-tray { display: grid; grid-template-columns: repeat(var(--cols), var(--cw)); grid-auto-rows: var(--ch); gap: 12px; }
+.mg-tray { display: grid; grid-template-columns: repeat(var(--cols), var(--cw)); grid-auto-rows: var(--ch); gap: clamp(4px, 0.8vw, 12px); }
 .mg-piece {
   width: var(--cw);
   height: var(--ch);
@@ -1558,7 +1565,7 @@ button.giftbox:disabled { cursor: default; }
 @keyframes cl-pop { 0%, 100% { filter: none; } 45% { filter: brightness(1.14); } }
 @keyframes cl-pop-alt { 0%, 100% { filter: none; } 45% { filter: brightness(1.14); } }
 
-.cl-gallery { display: grid; grid-template-columns: repeat(4, var(--pic)); gap: 14px; --pic: min(170px, calc((100vw - 90px) / 4), calc((100dvh - 200px) / 3)); }
+.cl-gallery { display: grid; grid-template-columns: repeat(4, var(--pic)); gap: 14px; --pic: min(170px, calc((100vw - 90px) / 4), calc((100dvh - 200px) / 4)); }
 .cl-gallery__item { width: var(--pic); height: var(--pic); min-width: 0; min-height: 0; border-radius: clamp(15px, 3vw, 30px); padding: clamp(4px, 1vw, 10px); }
 .cl-gallery__item .cl-pic path { stroke-width: 7; }
 
@@ -1766,4 +1773,16 @@ button.giftbox:disabled { cursor: default; }
   .mg__pony { width: 56px; height: 56px; }
   .maze { --maze-cell: min(60px, calc((100vw - 70px) / 6), calc((100dvh - 175px) / 4)); }
   .differences__picture { width: min(350px, calc((100% - 12px) / 2), calc((100dvh - 160px) * 0.79)); }
+}
+
+@media (max-width: 720px) and (orientation: portrait) {
+  .mg-puzzle {
+    --puzzle-width: min(calc(100vw - 90px), calc((100dvh - 190px) * 0.7));
+    flex-direction: column;
+    align-items: center;
+  }
+  .mg-sample { width: min(100px, calc(var(--puzzle-width) * 0.35)); }
+}
+@media (max-height: 700px) and (orientation: landscape) {
+  .mg-sample { width: min(116px, calc(var(--puzzle-width) * 0.3)); }
 }

@@ -19,23 +19,30 @@ const SYLLABLES = [
   ['ША', 'РЫ'], ['МА', 'ЛИ', 'НА'], ['МА', 'ШИ', 'НА'], ['СО', 'РО', 'КА'],
 ] as const;
 
-const WORDS: ReadingTask[] = SYLLABLES.map((syllables, i) => {
-  const missing = i % 2 === 0 ? 0 : syllables.length - 1;
+const SYLLABLE_OPTIONS = [...new Set(SYLLABLES.flat())];
+
+function missingSyllable(syllables: readonly string[], missing: number): ReadingTask {
   const word = syllables.join('');
   return {
     word: word.toLowerCase(),
     picture: wordPicture(word),
     answer: syllables[missing],
-    options: ['МА', 'ЛУ', 'НА', 'ЛИ', 'СА', 'РУ', 'ХА', 'ША', 'КА'],
+    options: SYLLABLE_OPTIONS,
     beginning: syllables.slice(0, missing).join(' '),
     ending: syllables.slice(missing + 1).join(' '),
   };
+}
+
+const WORDS = SYLLABLES.map((syllables, i) => missingSyllable(syllables, i % 2 === 0 ? 0 : syllables.length - 1));
+const MORE_WORDS = SYLLABLES.flatMap((syllables, i) => {
+  const otherEnd = missingSyllable(syllables, i % 2 === 0 ? syllables.length - 1 : 0);
+  return syllables.length === 3 ? [otherEnd, missingSyllable(syllables, 1)] : [otherEnd];
 });
 
 export function readingRound(round: number, start: number) {
   const rand = mulberry32(Math.floor(start * 2 ** 32));
   const letters = shuffle(LETTERS, rand);
-  const words = shuffle(WORDS, rand);
+  const words = [...shuffle(WORDS, rand), ...shuffle(MORE_WORDS, rand)];
   const index = round % 3;
   const group = Math.floor(round / 3);
   const syllable = round >= 3 && index !== 0;

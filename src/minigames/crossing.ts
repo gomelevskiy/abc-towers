@@ -16,6 +16,8 @@ export interface CrossLevel {
   /** Персонажи сверху вниз на берегу; место на берегу у каждого своё. */
   cast: readonly Character[];
   rules: readonly Rule[];
+  /** Кто уже ждёт на правом берегу в начале задания. */
+  startRight?: readonly Character[];
   /** Строка для взрослого (без имени героя). */
   hint: string;
 }
@@ -41,12 +43,25 @@ export const CROSS_LEVELS: readonly CrossLevel[] = [
     ],
     hint: 'Нельзя оставлять лису с цыплёнком и цыплёнка с зерном без присмотра.',
   },
+  {
+    id: 'fox-cabbage',
+    cast: ['fox', 'chick', 'cabbage'],
+    rules: [['fox', 'chick']],
+    hint: 'Лису и цыплёнка нельзя оставлять вместе без присмотра. Капуста может ждать с любым из них.',
+  },
+  {
+    id: 'wolf-across',
+    cast: ['wolf', 'goat', 'cabbage'],
+    rules: [['wolf', 'goat'], ['goat', 'cabbage']],
+    startRight: ['wolf'],
+    hint: 'Волк уже на другом берегу. Нельзя оставлять его с козой, а козу — с капустой без присмотра.',
+  },
 ];
 
-/** Уровень раунда: 1–4 по порядку, дальше чередуются классика и лиса. */
+/** Первые два задания знакомят с лодкой, затем повторяются задания с тремя пассажирами. */
 export function crossLevelOf(round: number): CrossLevel {
   if (round < CROSS_LEVELS.length) return CROSS_LEVELS[Math.max(0, round)];
-  return CROSS_LEVELS[2 + ((round - CROSS_LEVELS.length) % 2 === 0 ? 0 : 1)];
+  return CROSS_LEVELS[2 + (round - CROSS_LEVELS.length) % (CROSS_LEVELS.length - 2)];
 }
 
 export interface CrossState {
@@ -61,7 +76,7 @@ export interface CrossState {
 export const other = (side: Side): Side => (side === 'L' ? 'R' : 'L');
 
 export function initialState(level: CrossLevel): CrossState {
-  return { at: Object.fromEntries(level.cast.map((c) => [c, 'L'])), boat: 'L', cargo: null };
+  return { at: Object.fromEntries(level.cast.map((c) => [c, level.startRight?.includes(c) ? 'R' : 'L'])), boat: 'L', cargo: null };
 }
 
 export const isGoal = (level: CrossLevel, state: CrossState): boolean => level.cast.every((c) => state.at[c] === 'R');

@@ -1,12 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import { isSyllable } from '../content/syllables';
-import { mazeRound, shortestDistance } from './maze';
+import { DIFFERENCE_SCENES } from './differences';
+import { MAZE_ROUNDS, mazeRound, shortestDistance } from './maze';
 import { readingRound } from './reading';
 
 describe('лабиринты', () => {
   it('у всех карт есть проходимый маршрут, а финиш помечен', () => {
-    for (let i = 0; i < 6; i++) {
-      const { cells, start, goal } = mazeRound(i);
+    for (let i = 0; i < MAZE_ROUNDS; i++) {
+      const { cells, cols, start, goal } = mazeRound(i);
+      expect(cells.filter((cell) => cell.tile === 'S')).toHaveLength(1);
+      expect(cells.filter((cell) => cell.tile === 'F')).toHaveLength(1);
+      expect(cells.length % cols).toBe(0);
+      expect(cells.filter((cell) => cell.x === cols - 1)).toHaveLength(cells.length / cols);
       expect(start.tile).toBe('S');
       expect(goal.tile).toBe('F');
       expect(shortestDistance(cells, start, goal)).toBeGreaterThan(0);
@@ -40,4 +45,20 @@ describe('буквы и слоги', () => {
       }
     }
   });
+});
+
+it('в расширенных раундах есть задания с пропущенным слогом в середине слова', () => {
+  const middle = Array.from({ length: 40 }, (_, i) => readingRound(i, 0.4))
+    .filter(({ beginning, ending }) => beginning && ending);
+  expect(new Set(middle.map((task) => task.word))).toEqual(new Set(['малина', 'машина', 'сорока']));
+});
+
+it('на каждой паре картинок есть от двух до четырёх отличий', () => {
+  expect(DIFFERENCE_SCENES).toHaveLength(8);
+  for (const { left, right } of DIFFERENCE_SCENES) {
+    expect(left).toHaveLength(right.length);
+    const total = left.filter((id, i) => id !== right[i]).length;
+    expect(total).toBeGreaterThanOrEqual(2);
+    expect(total).toBeLessThanOrEqual(4);
+  }
 });

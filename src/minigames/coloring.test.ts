@@ -3,8 +3,8 @@ import { ERASER, PALETTE, blank, colorsOf, isBlank, paint, sanitizeColoring, wit
 import { PAGES, PAGE_IDS, arcBand, circle, ellipse, poly, rect } from './coloringPages';
 
 describe('картинки-раскраски', () => {
-  it('12 картинок, у каждой фон и не меньше 6 крупных областей', () => {
-    expect(PAGES).toHaveLength(12);
+  it('16 картинок, у каждой фон и не меньше 6 крупных областей', () => {
+    expect(PAGES).toHaveLength(16);
     expect(PAGES.map((p) => p.id)).toEqual([...PAGE_IDS]);
     for (const page of PAGES) {
       expect(page.regions.length, page.id).toBeGreaterThanOrEqual(6);
@@ -49,6 +49,10 @@ describe('формат сохранения', () => {
       butterfly: 13,
       fish: 13,
       owl: 15,
+      sailboat: 13,
+      kite: 12,
+      snail: 12,
+      snowman: 16,
     });
     expect(PALETTE).toEqual(['#ffffff', '#f87171', '#fb923c', '#fde047', '#86efac', '#16a34a', '#7dd3fc', '#3b82f6', '#a78bfa', '#f9a8d4', '#a16207']);
   });

@@ -14,7 +14,7 @@ problem-solving.
   conditions.
 - Earn stars, grow your companion, and unlock outfits.
 - Find nine activities in the toy box, including mazes and shortest paths, spot
-  the difference, letter and syllable practice, and 12 coloring pictures.
+  the difference, letter and syllable practice, and 16 coloring pictures.
 - Hold the gear on the map for three seconds to open the parent menu. It includes
   a session timer, parent hints, victory sounds, and save controls.
 

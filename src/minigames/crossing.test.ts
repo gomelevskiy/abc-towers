@@ -56,20 +56,20 @@ function reachable(lv: CrossLevel): CrossState[] {
 }
 
 describe('уровни переправы', () => {
-  it('четыре уровня: без конфликтов, один конфликт, классика, лиса', () => {
-    expect(CROSS_LEVELS.map((l) => l.id)).toEqual(['wolf-cabbage', 'goat-cabbage', 'classic', 'fox']);
+  it('шесть уровней с разными правилами и стартовыми позициями', () => {
+    expect(CROSS_LEVELS.map((l) => l.id)).toEqual(['wolf-cabbage', 'goat-cabbage', 'classic', 'fox', 'fox-cabbage', 'wolf-across']);
     expect(CROSS_LEVELS[0].rules).toEqual([]);
     expect(CROSS_LEVELS[1].rules.length).toBe(1);
   });
 
-  it('раунды идут по порядку, дальше чередуются классика и лиса', () => {
+  it('раунды идут по порядку, затем повторяются четыре уровня с тремя пассажирами', () => {
     expect([0, 1, 2, 3, 4, 5, 6, 7].map((r) => crossLevelOf(r).id)).toEqual([
       'wolf-cabbage',
       'goat-cabbage',
       'classic',
       'fox',
-      'classic',
-      'fox',
+      'fox-cabbage',
+      'wolf-across',
       'classic',
       'fox',
     ]);

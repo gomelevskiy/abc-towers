@@ -7,11 +7,12 @@ export interface PuzzleSize {
   rows: number;
 }
 
-/** 2×2 → 3×2 → 3×3; дальше повторяется 3×3. */
+/** 2×2 → 3×2 → 3×3 → 4×3; дальше повторяется 4×3. */
 export const PUZZLE_SIZES: readonly PuzzleSize[] = [
   { cols: 2, rows: 2 },
   { cols: 3, rows: 2 },
   { cols: 3, rows: 3 },
+  { cols: 4, rows: 3 },
 ];
 
 export const puzzleSizeOf = (n: number): PuzzleSize => PUZZLE_SIZES[Math.min(n, PUZZLE_SIZES.length - 1)];

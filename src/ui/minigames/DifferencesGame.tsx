@@ -1,21 +1,13 @@
 import { useState } from 'react';
-import type { PictureId } from '../../content/alphabet';
+import { DIFFERENCE_SCENES } from '../../minigames/differences';
 import { CheckIcon } from '../icons';
 import { GameShell } from './GameShell';
 import { MiniPicture } from './MiniPicture';
 import type { RoundProps } from './MiniGameScreen';
 import { useGameFx } from './useGameFx';
 
-type Picture = PictureId | null;
-const SCENES: readonly { left: readonly Picture[]; right: readonly Picture[] }[] = [
-  { left: ['sun', 'cloud', 'duck', 'fish', 'ball', 'cat'], right: ['sun', 'cloud', 'duck', 'fish', 'balloon', 'fox'] },
-  { left: ['moon', 'balloons', 'car', 'hand', 'raspberry', 'cake'], right: ['sun', 'balloons', 'car', 'hand', 'raspberry', 'cheese'] },
-  { left: ['sun', 'cloud', 'balloon', 'fox', 'hamster', 'raspberry'], right: ['sun', null, 'balloons', 'fox', 'hamster', 'watermelon'] },
-  { left: ['cloud', 'sun', 'magpie', 'cat', 'mama', 'cake', 'raspberry', 'ball'], right: ['cloud', 'moon', 'magpie', 'fox', 'mama', 'cake', 'raspberry', 'balloon'] },
-];
-
 export function DifferencesGame({ round, start: _start, ...shell }: RoundProps) {
-  const { left, right } = SCENES[round % SCENES.length];
+  const { left, right } = DIFFERENCE_SCENES[round % DIFFERENCE_SCENES.length];
   const total = left.filter((picture, i) => picture !== right[i]).length;
   const [found, setFound] = useState<number[]>([]);
   const fx = useGameFx();

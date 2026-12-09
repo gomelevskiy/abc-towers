@@ -8,10 +8,16 @@ const MAPS = [
   ['S....', '.###.', '...#F', '##...'],
   ['S..#..', '.#.#.#', '.#...F', '.....#'],
   ['S.#...', '.....#', '.##..F', '......'],
+  ['..S...', '.##.#.', '...##.', '..F...'],
+  ['......', 'S.##.F', '..##..', '......'],
+  ['S...#.', '.#....', '.#.#F.', '......'],
+  ['...#..', 'S#....', '...#F.', '......'],
 ] as const;
 
+export const MAZE_ROUNDS = MAPS.length;
+
 export function mazeRound(round: number) {
-  const index = round % MAPS.length;
+  const index = round % MAZE_ROUNDS;
   const rows = MAPS[index];
   const cells = rows.flatMap((row, y) => Array.from(row, (tile, x) => ({ x, y, tile })));
   return {
