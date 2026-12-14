@@ -16,7 +16,7 @@ problem-solving.
   companion’s home lets the player choose any unlocked outfit. Seven starter
   pieces are available right away, along with thirteen district rewards to earn.
 - Find nine activities in the toy box, including mazes and shortest paths, spot
-  the difference, letter and syllable practice, and 16 coloring pictures.
+  the difference, letter and syllable practice, and 56 coloring pictures.
 - Hold the gear on the map for three seconds to open the parent menu. It includes
   a session timer, parent hints, victory sounds, and save controls. New games
   default to 20 minutes. When the time is up, the companion rests and an adult

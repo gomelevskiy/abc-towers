@@ -6,7 +6,7 @@ import { newPet } from '../../pet/pet';
 import { PALETTE, blank, paint } from '../../minigames/coloring';
 import { PAGE_IDS } from '../../minigames/coloringPages';
 import { CROSS_LEVELS } from '../../minigames/crossing';
-import { GALLERY_HINT } from './ColoringGame';
+import { GALLERY_HINT, GALLERY_PAGE_SIZE } from './ColoringGame';
 
 /** Серверный рендер (DOM-окружения в проекте нет): разметка экранов новых мини-игр. */
 const noop = () => {};
@@ -29,10 +29,12 @@ describe('экран выбора мини-игр', () => {
 });
 
 describe('«Раскраска»', () => {
-  it('начинается с галереи из всех картинок; сохранённая раскраска видна в галерее', () => {
+  it('начинается с первой страницы галереи; сохранённая раскраска видна', () => {
     const castle = paint(blank('castle'), 1, 7);
     const html = renderToStaticMarkup(<MiniGameScreen game="coloring" round={0} gallery={{ castle }} {...shell} />);
-    expect(count(html, 'cl-gallery__item')).toBe(PAGE_IDS.length);
+    expect(count(html, 'cl-gallery__item')).toBe(GALLERY_PAGE_SIZE);
+    expect(html).toContain(`1 / ${Math.ceil(PAGE_IDS.length / GALLERY_PAGE_SIZE)}`);
+    expect(html).toContain('Следующая страница');
     expect(html).toContain(GALLERY_HINT);
     expect(html).toContain(`fill="${PALETTE[7]}"`);
     // В галерее картинки не нажимаются по областям.

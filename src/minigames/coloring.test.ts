@@ -1,11 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { ERASER, PALETTE, blank, colorsOf, isBlank, paint, sanitizeColoring, withPage } from './coloring';
-import { PAGES, PAGE_IDS, arcBand, circle, ellipse, poly, rect } from './coloringPages';
+import { PAGES, PAGE_IDS, pageName } from './coloringPages';
+import { arcBand, circle, ellipse, poly, rect } from './coloringShapes';
 
 describe('картинки-раскраски', () => {
-  it('16 картинок, у каждой фон и не меньше 6 крупных областей', () => {
-    expect(PAGES).toHaveLength(16);
+  it('56 картинок, у каждой фон и не меньше 6 крупных областей', () => {
+    expect(PAGES).toHaveLength(56);
     expect(PAGES.map((p) => p.id)).toEqual([...PAGE_IDS]);
+    expect(new Set(PAGE_IDS).size).toBe(PAGES.length);
+    expect(new Set(PAGE_IDS.map(pageName)).size).toBe(PAGES.length);
+    expect(PAGE_IDS.every((id) => !!pageName(id))).toBe(true);
     for (const page of PAGES) {
       expect(page.regions.length, page.id).toBeGreaterThanOrEqual(6);
       for (const d of page.regions) {
@@ -36,7 +40,7 @@ describe('формат сохранения', () => {
   // Раскраска хранится как номер цвета на каждую область. Менять число/порядок областей картинки или палитру —
   // только вместе с новым id картинки: иначе сохранённые раскраски перекрасятся или отбросятся.
   it('число областей каждой картинки и палитра не меняются', () => {
-    expect(Object.fromEntries(PAGES.map((p) => [p.id, p.regions.length]))).toEqual({
+    expect(Object.fromEntries(PAGES.slice(0, 16).map((p) => [p.id, p.regions.length]))).toEqual({
       castle: 15,
       unicorn: 16,
       dragon: 15,
@@ -122,7 +126,8 @@ describe('sanitizeColoring', () => {
   const good = paint(blank('rainbow'), 2, 1);
 
   it('верная раскраска проходит как есть', () => {
-    expect(sanitizeColoring({ rainbow: good })).toEqual({ rainbow: good });
+    const teapot = paint(blank('teapot'), 3, 5);
+    expect(sanitizeColoring({ rainbow: good, teapot })).toEqual({ rainbow: good, teapot });
   });
 
   it('испорченная картинка отбрасывается поштучно', () => {

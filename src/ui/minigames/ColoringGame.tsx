@@ -1,11 +1,14 @@
 import { useRef, useState } from 'react';
 import { COLORING_HINT, ERASER, PALETTE, colorsOf, isBlank, paint, type Coloring } from '../../minigames/coloring';
-import { PAGE_IDS, PAGE_NAMES, type PageId } from '../../minigames/coloringPages';
-import { CheckIcon, EraserIcon } from '../icons';
+import { PAGE_IDS, pageName, type PageId } from '../../minigames/coloringPages';
+import { CheckIcon, EraserIcon, TurnIcon } from '../icons';
 import { ColoringPicture } from './ColoringPicture';
-import { GameShell } from './GameShell';
+import { GameShell, type ShellProps } from './GameShell';
 import type { RoundProps } from './MiniGameScreen';
 import { useGameFx } from './useGameFx';
+
+export const GALLERY_PAGE_SIZE = 8;
+const ALBUM_PAGES = Math.ceil(PAGE_IDS.length / GALLERY_PAGE_SIZE);
 
 export const GALLERY_HINT = 'Выбери картинку. Раскраски сохраняются — начатую можно продолжить.';
 
@@ -21,25 +24,60 @@ export interface ColoringProps {
  */
 export function ColoringGame({ round: _round, start: _start, gallery, onSave, ...shell }: RoundProps & ColoringProps) {
   const [page, setPage] = useState<PageId | null>(null);
-  const [colors, setColors] = useState<number[]>([]);
+  const [albumPage, setAlbumPage] = useState(0);
+
+  if (page) {
+    return <ColoringEditor {...shell} key={page} page={page} colorsAtStart={colorsOf(gallery, page)}
+      onSave={onSave} onBackToGallery={() => setPage(null)} />;
+  }
+
+  const first = albumPage * GALLERY_PAGE_SIZE;
+  const visible = PAGE_IDS.slice(first, first + GALLERY_PAGE_SIZE);
+  return (
+    <GameShell {...shell} hint={GALLERY_HINT} mood="idle" won={false}>
+      <div className="cl-album">
+        <div className="cl-gallery">
+          {visible.map((id) => (
+            <button key={id} className="btn cl-gallery__item" onClick={() => setPage(id)} aria-label={pageName(id)}>
+              <ColoringPicture page={id} colors={colorsOf(gallery, id)} />
+            </button>
+          ))}
+        </div>
+        <nav className="cl-album__nav" aria-label="Страницы галереи">
+          <button className="btn btn--round cl-album__arrow" disabled={albumPage === 0}
+            onClick={() => setAlbumPage((value) => Math.max(0, value - 1))} aria-label="Предыдущая страница">
+            <TurnIcon dir="left" />
+          </button>
+          <span role="status">{albumPage + 1} / {ALBUM_PAGES}</span>
+          <button className="btn btn--round cl-album__arrow" disabled={albumPage === ALBUM_PAGES - 1}
+            onClick={() => setAlbumPage((value) => Math.min(ALBUM_PAGES - 1, value + 1))} aria-label="Следующая страница">
+            <TurnIcon dir="right" />
+          </button>
+        </nav>
+      </div>
+    </GameShell>
+  );
+}
+
+interface EditorProps extends ShellProps {
+  page: PageId;
+  colorsAtStart: number[];
+  onSave: ColoringProps['onSave'];
+  onBackToGallery(): void;
+}
+
+function ColoringEditor({ page, colorsAtStart, onSave, onBackToGallery, ...shell }: EditorProps) {
+  const [colors, setColors] = useState(colorsAtStart);
   /** Текущая раскраска без ожидания рендера: быстрые тапы подряд не теряют заливку. */
-  const live = useRef<number[]>([]);
-  /** «Готово» нажато: до карточки победы заливка и повторное «готово» не работают. */
+  const live = useRef(colorsAtStart);
   const [finished, setFinished] = useState(false);
   const [color, setColor] = useState(1);
   const [pop, setPop] = useState<{ region: number; n: number } | null>(null);
   const fx = useGameFx();
 
-  function open(id: PageId) {
-    const start = colorsOf(gallery, id);
-    setPage(id);
-    live.current = start;
-    setColors(start);
-  }
-
   /** Каждая заливка сразу в сохранении: перезагрузка и закрытие вкладки начатое не теряют. */
   function fill(region: number) {
-    if (!page || finished || fx.won) return;
+    if (finished || fx.won) return;
     const next = paint(live.current, region, color);
     if (next === live.current) return;
     live.current = next;
@@ -50,29 +88,17 @@ export function ColoringGame({ round: _round, start: _start, gallery, onSave, ..
 
   /** «Готово» — только праздник: раскраска уже в сохранении. */
   function done() {
-    if (!page || finished || fx.won || isBlank(live.current)) return;
+    if (finished || fx.won || isBlank(live.current)) return;
     setFinished(true);
     fx.cheer();
     fx.win();
   }
 
-  if (!page) {
-    return (
-      <GameShell {...shell} hint={GALLERY_HINT} mood={fx.mood} won={false}>
-        <div className="cl-gallery">
-          {PAGE_IDS.map((id) => (
-            <button key={id} className="btn cl-gallery__item" onClick={() => open(id)} aria-label={PAGE_NAMES[id]}>
-              <ColoringPicture page={id} colors={colorsOf(gallery, id)} />
-            </button>
-          ))}
-        </div>
-      </GameShell>
-    );
-  }
-
   return (
     <GameShell
       {...shell}
+      onBackToGallery={onBackToGallery}
+      onNext={onBackToGallery}
       hint={COLORING_HINT}
       mood={fx.mood}
       won={fx.won}

@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { stageOf, type Pet } from '../../pet/pet';
 import type { PonyMood } from '../../theme/pony/Pony';
 import { Confetti } from '../fx/Confetti';
-import { PlayIcon, ToyBoxIcon } from '../icons';
+import { PlayIcon, ToyBoxIcon, TurnIcon } from '../icons';
 import { PetFigure } from '../PetFigure';
 
 export interface ShellProps {
@@ -23,17 +23,18 @@ interface Props extends ShellProps {
   prize?: ReactNode;
   /** Герой уже на поле (в лодке «Переправы») — в углу его не рисуем. */
   hidePet?: boolean;
+  onBackToGallery?(): void;
   children: ReactNode;
 }
 
 /** Общая рамка мини-игры: коробка назад, строка для взрослого, пони в углу, победа с конфетти. */
-export function GameShell({ pet, xp, parentHints, onExit, onNext, hint, mood, won, prize, hidePet = false, children }: Props) {
+export function GameShell({ pet, xp, parentHints, onExit, onNext, hint, mood, won, prize, hidePet = false, onBackToGallery, children }: Props) {
   const stage = stageOf(xp);
   return (
     <div className="mg">
       <header className="mg__top">
-        <button className="btn btn--round mg__back" onClick={onExit} aria-label="К играм">
-          <ToyBoxIcon />
+        <button className="btn btn--round mg__back" onClick={onBackToGallery ?? onExit} aria-label={onBackToGallery ? 'К раскраскам' : 'К играм'}>
+          {onBackToGallery ? <TurnIcon dir="left" /> : <ToyBoxIcon />}
         </button>
         {parentHints ? (
           <p className="level__hint mg__hint" role="note">
