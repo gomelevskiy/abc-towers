@@ -63,7 +63,6 @@ export function QuizScreen({ level, hasNext, parentHints, pet, xp, onComplete, o
   /** Карточка, чья программа сейчас идёт. */
   const [runningCard, setRunningCard] = useState<number | null>(null);
   const [mark, setMark] = useState<Cell | null>(null);
-  const [markShake, shakeMark] = useFlash<true>(450);
   const [puff, flashPuff] = useFlash<Cell>(900);
   /** Неверные карточки, которые уже пробовали: тусклые, больше не нажимаются. */
   const [spent, setSpent] = useState<ReadonlySet<number>>(() => new Set());
@@ -109,8 +108,7 @@ export function QuizScreen({ level, hasNext, parentHints, pet, xp, onComplete, o
   async function miss(end: Cell, outcome: FailOutcome, card: number | null) {
     setMood('sad');
     setFailed(outcome);
-    if (predict) shakeMark(true);
-    else flashPuff(end);
+    if (!predict) flashPuff(end);
     await wait(SAD_MS);
     if (!alive.current) return;
     setPonyAt(level.start);
@@ -159,7 +157,7 @@ export function QuizScreen({ level, hasNext, parentHints, pet, xp, onComplete, o
       {mark && (
         // Выбранная клетка: яркая рамка и крупное копытце цвета гривы героя. Правильный ответ не подсвечивается никогда.
         <g transform={place(mark)} pointerEvents="none">
-          <g key={`${key(mark)}-${markShake?.n ?? 0}`} className={markShake ? 'quiz-mark shake' : 'quiz-mark'}>
+          <g key={key(mark)} className="quiz-mark">
             <MarkFrame size={CELL} />
             <g className="quiz-mark__hoof">
               <HoofMark size={CELL} fill={look.colors.mane} />

@@ -12,12 +12,8 @@ export function DifferencesGame({ round, start: _start, ...shell }: RoundProps) 
   const [found, setFound] = useState<number[]>([]);
   const fx = useGameFx();
 
-  function choose(side: number, index: number) {
-    if (found.includes(index) || found.length === total) return;
-    if (left[index] === right[index]) {
-      fx.fireShake(side * left.length + index);
-      return;
-    }
+  function choose(index: number) {
+    if (found.includes(index) || found.length === total || left[index] === right[index]) return;
     setFound([...found, index]);
     fx.cheer();
     if (found.length + 1 === total) fx.win();
@@ -31,8 +27,8 @@ export function DifferencesGame({ round, start: _start, ...shell }: RoundProps) 
           {[left, right].map((picture, side) => (
             <div key={side} className="differences__picture" aria-label={side === 0 ? 'Первая картинка' : 'Вторая картинка'} role="group">
               {picture.map((id, i) => (
-                <button key={i} className={`differences__item${found.includes(i) ? ' differences__item--found' : ''}${fx.shakeOf(side * left.length + i)}`}
-                  onClick={() => choose(side, i)} aria-label={`Место ${i + 1}`} aria-pressed={found.includes(i)}>
+                <button key={i} className={`differences__item${found.includes(i) ? ' differences__item--found' : ''}`}
+                  onClick={() => choose(i)} aria-label={`Место ${i + 1}`} aria-pressed={found.includes(i)}>
                   {id && <MiniPicture id={id} />}
                   {found.includes(i) && <CheckIcon className="differences__mark" />}
                 </button>

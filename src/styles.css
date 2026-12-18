@@ -94,15 +94,8 @@ button { font-family: inherit; cursor: pointer; color: var(--violet); }
 .btn--home .icon { width: 72px; height: 72px; }
 .btn--pulse { animation: pulse 0.8s ease-in-out infinite; }
 .shake { animation: shake 0.4s; }
-/* Та же тряска под другим именем: чередование классов перезапускает анимацию без пересоздания элемента. */
-.shake-alt { animation: shake-alt 0.4s; }
 
 @keyframes shake {
-  0%, 100% { transform: translateX(0); }
-  25% { transform: translateX(-8px); }
-  75% { transform: translateX(8px); }
-}
-@keyframes shake-alt {
   0%, 100% { transform: translateX(0); }
   25% { transform: translateX(-8px); }
   75% { transform: translateX(8px); }
@@ -912,7 +905,7 @@ button.strip__chip { border: none; padding: 0; font-family: inherit; cursor: poi
   50% { transform: translateX(-2px); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .shake, .shake-alt { animation-name: shake-soft; }
+  .shake { animation-name: shake-soft; }
   .fx-impact { animation-name: fade-out; }
   .fx-puff { animation-name: fade-out; }
   .task .blink { animation-name: blink-soft; }
@@ -1218,17 +1211,11 @@ button.strip__chip { border: none; padding: 0; font-family: inherit; cursor: poi
   .mg-shadow--filled .mg-shadow__pic, .mg-cell--placed, .mg-odd__item--found { animation: none; }
   .mg-option--fly { transform: none; transition: opacity 0.4s; }
   .mg__win { animation: none; }
-  .shake-alt { animation-name: shake-soft-alt; }
-}
-@keyframes shake-soft-alt {
-  0%, 100% { transform: translateX(0); }
-  50% { transform: translateX(-2px); }
 }
 
 /* «Угадай-поляна» (§4.7): копытце-метка, радуга угаданной клетки, карточки-ленты. */
 .quiz-cell { cursor: pointer; }
 .quiz-mark { animation: fade-in 0.2s ease-out both; }
-.quiz-mark.shake { animation: shake 0.4s; }
 /* Копытце мягко «впечатывается»: вырастает с лёгким перелётом. */
 .quiz-mark__hoof { transform-box: fill-box; transform-origin: center; animation: mark-in 0.35s ease-out both; }
 @keyframes mark-in {
@@ -1264,7 +1251,6 @@ button.strip__chip { border: none; padding: 0; font-family: inherit; cursor: poi
 @media (prefers-reduced-motion: reduce) {
   .quiz-mark, .quiz-mark__hoof { animation: none; }
   .fx-rainbow { animation-name: fade-in; }
-  .quiz-mark.shake { animation: blink-soft 0.4s; }
   .fx-sparkle { animation: none; }
 }
 

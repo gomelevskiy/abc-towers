@@ -33,10 +33,7 @@ export function PuzzleGame({ round, start, ...shell }: RoundProps) {
   function tryPlace(piece: number, cell: number) {
     setSelected(null);
     const r = place(state, piece, cell);
-    if (!r.ok) {
-      fx.fireShake(piece);
-      return;
-    }
+    if (!r.ok) return;
     setState(r.state);
     fx.cheer();
     if (puzzleDone(r.state)) fx.win();
@@ -100,7 +97,7 @@ export function PuzzleGame({ round, start, ...shell }: RoundProps) {
             return (
               <button
                 key={piece}
-                className={`mg-piece${selected === piece ? ' mg-piece--selected' : ''}${ghost?.piece === piece ? ' mg-piece--dragging' : ''}${fx.shakeOf(piece)}${hidden ? ' mg-piece--placed' : ''}`}
+                className={`mg-piece${selected === piece ? ' mg-piece--selected' : ''}${ghost?.piece === piece ? ' mg-piece--dragging' : ''}${hidden ? ' mg-piece--placed' : ''}`}
                 style={pieceCss(piece)}
                 disabled={hidden}
                 onPointerDown={(e) => down(e, piece)}

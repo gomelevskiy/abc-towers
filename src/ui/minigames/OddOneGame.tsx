@@ -16,11 +16,7 @@ export function OddOneGame({ round: _round, start: _start, ...shell }: RoundProp
   const task = tasks[step];
 
   function choose(i: number) {
-    if (found || fx.won) return;
-    if (i !== task.odd) {
-      fx.fireShake(i);
-      return;
-    }
+    if (found || fx.won || i !== task.odd) return;
     setFound(true);
     fx.cheer();
     if (step + 1 === tasks.length) {
@@ -41,7 +37,7 @@ export function OddOneGame({ round: _round, start: _start, ...shell }: RoundProp
           return (
             <button
               key={id}
-              className={`btn mg-odd__item${fx.shakeOf(i)}${odd ? ' mg-odd__item--found' : ''}${found && !odd ? ' mg-odd__item--rest' : ''}`}
+              className={`btn mg-odd__item${odd ? ' mg-odd__item--found' : ''}${found && !odd ? ' mg-odd__item--rest' : ''}`}
               onClick={() => choose(i)}
               aria-label="Картинка"
             >

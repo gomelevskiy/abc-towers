@@ -11,12 +11,8 @@ export function ReadingGame({ round, start, ...shell }: RoundProps) {
   const fx = useGameFx();
   const prompt = task.syllable ? 'Какого слога не хватает?' : 'С какой буквы начинается слово?';
 
-  function choose(option: string, index: number) {
-    if (finished) return;
-    if (option !== task.answer) {
-      fx.fireShake(index);
-      return;
-    }
+  function choose(option: string) {
+    if (finished || option !== task.answer) return;
     setFinished(true);
     fx.cheer();
     fx.win();
@@ -29,9 +25,9 @@ export function ReadingGame({ round, start, ...shell }: RoundProps) {
         <div className="reading__picture" role="img" aria-label={task.word}><MiniPicture id={task.picture} /></div>
         {task.syllable && <div className="reading__word" aria-live="polite">{task.beginning} {finished ? task.answer : '▢'} {task.ending}</div>}
         <div className="reading__choices">
-          {task.choices.map((option, i) => (
-            <button key={option} className={`btn reading__choice${finished && option === task.answer ? ' reading__choice--found' : ''}${fx.shakeOf(i)}`}
-              disabled={finished} onClick={() => choose(option, i)}>{option}</button>
+          {task.choices.map((option) => (
+            <button key={option} className={`btn reading__choice${finished && option === task.answer ? ' reading__choice--found' : ''}`}
+              disabled={finished} onClick={() => choose(option)}>{option}</button>
           ))}
         </div>
       </div>

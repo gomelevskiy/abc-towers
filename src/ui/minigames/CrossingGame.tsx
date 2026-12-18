@@ -55,12 +55,8 @@ export function CrossingGame({ round, start: _start, ...shell }: RoundProps) {
     setState(next);
   }
 
-  function tapShore(who: Character, i: number) {
-    if (busy) return;
-    if (state.at[who] !== state.boat) {
-      fx.fireShake(i);
-      return;
-    }
+  function tapShore(who: Character) {
+    if (busy || state.at[who] !== state.boat) return;
     act(load(level, state, who));
   }
 
@@ -113,9 +109,9 @@ export function CrossingGame({ round, start: _start, ...shell }: RoundProps) {
           return (
             <button
               key={who}
-              className={`btn cr-slot cr-char${reach ? ' cr-char--reach' : ''}${scared ? ' cr-char--scared' : ''}${fx.shakeOf(i)}${tipOn('load', who)}`}
+              className={`btn cr-slot cr-char${reach ? ' cr-char--reach' : ''}${scared ? ' cr-char--scared' : ''}${tipOn('load', who)}`}
               style={reach ? ({ '--reach-n': prey - i } as CSSProperties) : undefined}
-              onClick={() => tapShore(who, i)}
+              onClick={() => tapShore(who)}
               aria-label="Персонаж"
             >
               <CrossingCharacter who={who} scared={scared} />

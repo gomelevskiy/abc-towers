@@ -27,11 +27,7 @@ export function ShadowGame({ round: _round, start: _start, ...shell }: RoundProp
   const task = tasks[step];
 
   function choose(i: number, e: MouseEvent<HTMLButtonElement>) {
-    if (fly || fx.won) return;
-    if (task.options[i] !== task.target) {
-      fx.fireShake(i);
-      return;
-    }
+    if (fly || fx.won || task.options[i] !== task.target) return;
     const from = e.currentTarget.getBoundingClientRect();
     const to = shadowRef.current?.getBoundingClientRect() ?? from;
     setFly({
@@ -65,7 +61,7 @@ export function ShadowGame({ round: _round, start: _start, ...shell }: RoundProp
             return (
               <button
                 key={id}
-                className={`btn mg-option${flying ? ' mg-option--fly' : ''}${fx.shakeOf(i)}${fly && !flying ? ' mg-option--away' : ''}`}
+                className={`btn mg-option${flying ? ' mg-option--fly' : ''}${fly && !flying ? ' mg-option--away' : ''}`}
                 style={flying ? ({ '--dx': `${fly.dx}px`, '--dy': `${fly.dy}px`, '--s': fly.scale } as CSSProperties) : undefined}
                 onClick={(e) => choose(i, e)}
                 aria-label="Картинка"

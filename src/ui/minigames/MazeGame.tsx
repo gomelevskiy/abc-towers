@@ -18,7 +18,7 @@ export function MazeGame({ round, start: _start, ...shell }: RoundProps) {
     : 'Дойди от единорога до замка. Нажимай на соседние клетки.';
   const last = path[path.length - 1];
 
-  function step(cell: Cell, index: number) {
+  function step(cell: Cell) {
     if (finished) return;
     const previous = path.findIndex((point) => sameCell(point, cell));
     if (previous >= 0) {
@@ -26,10 +26,7 @@ export function MazeGame({ round, start: _start, ...shell }: RoundProps) {
       setTooLong(false);
       return;
     }
-    if (!dirBetween(last, cell) || sameCell(last, maze.goal)) {
-      fx.fireShake(index);
-      return;
-    }
+    if (!dirBetween(last, cell) || sameCell(last, maze.goal)) return;
     const next = [...path, cell];
     setPath(next);
     if (!sameCell(cell, maze.goal)) return;
@@ -53,8 +50,8 @@ export function MazeGame({ round, start: _start, ...shell }: RoundProps) {
             const here = sameCell(cell, last);
             const goal = cell.tile === 'F';
             return (
-              <button key={index} className={`btn maze__cell${visited ? ' maze__cell--path' : ''}${fx.shakeOf(index)}`}
-                disabled={finished} onClick={() => step(cell, index)}
+              <button key={index} className={`btn maze__cell${visited ? ' maze__cell--path' : ''}`}
+                disabled={finished} onClick={() => step(cell)}
                 aria-label={`${here ? 'Единорог, ' : goal ? 'Замок, ' : ''}ряд ${cell.y + 1}, клетка ${cell.x + 1}`}>
                 <span aria-hidden="true">{here ? '🦄' : goal ? '🏰' : visited ? '●' : ''}</span>
               </button>
